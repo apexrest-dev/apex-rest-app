@@ -6,13 +6,48 @@ Manage Oracle REST Data Services (ORDS) in your APEX workspace. Find a route, ed
 
 Oracle [removed the RESTful Services editor from SQL Workshop in APEX 26.2](https://docs.oracle.com/en/database/oracle/apex/26.2/htmrn/desupported-features.html). REST Workshop brings that workflow back as a standalone, open-source APEX application. It works with the ORDS definitions already in your parsing schema.
 
-**Application 10001** · **APEX 26.2** · **REST-WORKSHOP** · **Home 200** · [Apache-2.0](LICENSE)
+[**Release 2.0.0**](https://github.com/apexrest-dev/apex-rest-app/releases/tag/v2.0.0) · **Application 10001** · **APEX 26.2** · **REST-WORKSHOP** · [Apache-2.0](LICENSE)
 
-[Download SQL](https://github.com/apexrest-dev/apex-rest-app/raw/refs/heads/main/install/f10001.sql) · [Download APEXlang ZIP](https://github.com/apexrest-dev/apex-rest-app/raw/refs/heads/main/install/rest-workshop-10001.zip) · [Install](#install) · [Developer guide](docs/developer-tools.md) · [Feature map](docs/reference.md)
+[Download SQL](https://github.com/apexrest-dev/apex-rest-app/releases/download/v2.0.0/f10001.sql) · [Download APEXlang ZIP](https://github.com/apexrest-dev/apex-rest-app/releases/download/v2.0.0/rest-workshop-10001.zip) · [Install](#install) · [Developer guide](docs/developer-tools.md) · [Feature map](docs/reference.md)
+
+> [!TIP]
+> **New in 2.0.0** · [Generate and verify a PAR](#generate-and-verify-a-par) · [Manage OAuth 2.0 clients](#register-and-verify-an-oauth-20-client) · [See the eight live checks](#access-test-results)
 
 ![API Explorer home with the current schema, an unpublished GET example and shortcuts to modules, JSON Tools and Overview](docs/screenshots/home-grid.jpg)
 
+## New in 2.0.0
+
+REST Workshop can now issue **pre-authenticated requests (PARs)** and manage **OAuth 2.0 clients**. We tested both on the same protected `GET /catalog/products/APX-42`. Without credentials, ORDS returned `401`.
+
+### Generate and verify a PAR
+
+In **API Explorer**, choose **Generate PAR**, set the lifetime and confirm. Copy the URL before closing the dialog. We replaced `:sku` with `APX-42` and called the URL without cookies or a bearer token. The live link returned `200` with the requested SKU. Both the expired link and the revoked link returned `401`.
+
+| 1 · Copy the generated link | 2 · Check expiry and revoke access |
+| --- | --- |
+| [![PAR generated for a protected GET. The URL stays hidden until the developer chooses Show.](docs/screenshots/par-generated.jpg)](docs/screenshots/par-generated.jpg) | [![PAR Links shows one active link with a countdown and Revoke, plus an expired link with Remove.](docs/screenshots/par-links.jpg)](docs/screenshots/par-links.jpg) |
+
+A PAR authorizes the handler, including other values of its path parameters. Treat the URL like a password. [Follow the PAR walkthrough](docs/developer-tools.md#generate-and-revoke-par-links).
+
+### Register and verify an OAuth 2.0 client
+
+In **OAuth Clients**, register a client, assign its roles and privileges, then choose **Issue secret**. Exchange the client credentials at the ORDS token endpoint. Enter the access token under **API Explorer → Authentication** and send the same GET. Both response checks passed for HTTP `200` and `$.sku` equal to `"APX-42"`.
+
+| 1 · Assign the role and privilege | 2 · Check the response with a bearer token |
+| --- | --- |
+| [![Registering catalog.sync with the catalog.reader role and catalog.read privilege.](docs/screenshots/oauth-clients.jpg)](docs/screenshots/oauth-clients.jpg) | [![API Explorer shows a bearer token is set and both HTTP 200 and the JSON value passed. Open the full response.](docs/screenshots/oauth-checks.jpg)](docs/screenshots/oauth-verified.jpg) |
+
+You can also configure authorization code clients, including public clients with PKCE. Use HTTPS outside loopback and store credentials securely. Previously issued access tokens can keep working briefly after secret rotation. [Follow the OAuth walkthrough](docs/developer-tools.md#manage-oauth-20-clients).
+
+### Access test results
+
+All eight checks passed against local ORDS 26.3.2. After rotation, the token endpoint rejected the old secret with `401`. Once we removed the client’s grants, ORDS still issued a fresh token, but the protected GET returned `401`.
+
+[![Playwright report for eight live PAR and OAuth checks, including expiry, revocation, secret rotation and removal of client grants.](docs/screenshots/access-verification.png)](docs/screenshots/access-verification.png)
+
 ## Install
+
+**Upgrading from 1.0?** Choose **Upgrade Supporting Objects** to install the new `REST_WORKSHOP_ACCESS` package. Check that the target ORDS installation exposes `ORDS_PAR` and `ORDS_SECURITY`.
 
 1. Choose a development or test workspace and the parsing schema that owns your ORDS definitions. Check that ID **10001**, alias **REST-WORKSHOP** and the package names below are available. Back up an existing installation before upgrading.
 2. In **App Builder → Import**, upload [f10001.sql](install/f10001.sql) as an application. Review the target workspace and parsing schema in the wizard. Keep application ID **10001**.
@@ -31,7 +66,9 @@ The [APEXlang ZIP](install/rest-workshop-10001.zip) is an alternative to the SQL
 3. Open **Edit handler** to change the source. Save, then use **Test Handler** to reopen the saved definition. The APEXREST logo returns to all endpoints.
 4. Before publishing, review the base path, CORS origins and endpoint privileges. Create a role and assign it to a privilege covering your module or URI pattern. Catalog authentication alone does not protect an endpoint.
 
-![Request view for the unpublished greeting handler, including path variables, headers, authentication and response checks](docs/screenshots/explorer-request.jpg)
+The screenshot below shows the protected catalog endpoint used for the access checks. The built-in greeting sample stays unpublished.
+
+![API Explorer with the published catalog GET, a SKU path variable and the Generate PAR action](docs/screenshots/explorer-request.jpg)
 
 ### Test a published endpoint
 
@@ -39,20 +76,11 @@ Enter path variables, query parameters, headers and a request body. Set an expec
 
 **Send** calls the live endpoint on the same origin. POST, PUT and DELETE require confirmation. An unpublished module supports preview only. The tester omits cookies and blocks redirects. A copied command masks custom header values and tokens but includes the URL, query and body. See [request limits and authentication](docs/developer-tools.md#test-a-published-endpoint).
 
-### Manage access
-
-| [PAR Links](docs/developer-tools.md#generate-and-revoke-par-links) | [OAuth Clients](docs/developer-tools.md#manage-oauth-20-clients) |
-| --- | --- |
-| [![Time-limited links for two protected GET handlers](docs/screenshots/par-links.jpg)](docs/screenshots/par-links.jpg) | [![Registering a client for a stock dashboard with one role and one privilege](docs/screenshots/oauth-clients.jpg)](docs/screenshots/oauth-clients.jpg) |
-| Choose **Generate PAR** from the Explorer or a saved handler, set a lifetime, copy the URL once and revoke it when access ends. | Register a service, web or public PKCE client. Edit redirect URIs, token lifetimes, roles and privileges. Issue or rotate a confidential client's secret. |
-
-Use HTTPS outside loopback. Treat a PAR URL like a password. It authorizes the handler, including other values of path parameters. Store new credentials securely before closing their dialog. Previously issued access tokens can keep working briefly after rotation.
-
 ### Read source and inspect JSON
 
 | Saved handler source | JSON Tools |
 | --- | --- |
-| [![Highlighted SQL for the sample GET handler](docs/screenshots/explorer-source.jpg)](docs/screenshots/explorer-source.jpg) | [![Formatted JSON with Ukrainian text and large integer identifiers](docs/screenshots/json-tools.jpg)](docs/screenshots/json-tools.jpg) |
+| [![Highlighted SQL for the protected catalog GET handler](docs/screenshots/explorer-source.jpg)](docs/screenshots/explorer-source.jpg) | [![Formatted JSON with Ukrainian text and large integer identifiers](docs/screenshots/json-tools.jpg)](docs/screenshots/json-tools.jpg) |
 | Use the embedded editor for SQL, PL/SQL and JavaScript. Insert snippets, navigate binds, review changes and save with **Ctrl/⌘ S**. | Open UTF-8 files, validate, format, minify and compare documents in the browser. Copy paths and values without rounding large Oracle numbers. |
 
 ### Workspace and mobile views
@@ -64,7 +92,7 @@ Sign in with your workspace credentials. **Grid** switches between plain paper a
   <a href="docs/screenshots/home-mobile.jpg"><img src="docs/screenshots/home-mobile.jpg" height="320" alt="Mobile API Explorer home with Create Module, Import and Install Sample"></a>
 </p>
 
-All screenshots were captured in a running local APEX 26.2 application with a temporary developer and sample data.
+The application screenshots come from Chrome running REST Workshop 2.0.0 on local APEX 26.2 with a temporary developer and sample data. The test report comes from Playwright. The test accounts, links, clients and routes were removed afterwards.
 
 ## Manage and move definitions
 

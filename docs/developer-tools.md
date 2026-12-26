@@ -53,6 +53,18 @@ A pre-authenticated request (PAR) gives the holder of a URL access to an ORDS ha
 
 If the one-time value is lost, revoke that record and generate a new link. Remove dependent PARs before rebuilding a handler or deleting its parent module.
 
+### Verify a generated link
+
+Use a harmless protected GET on a test system. The catalog shown here was a temporary example. Substitute your own route and path parameter.
+
+1. In API Explorer, send the ordinary request with no token. Our protected `GET /catalog/products/APX-42` returned `401`.
+2. Generate a 15-minute link. Use **Copy link** and replace `:sku` with `APX-42` in the copied URL. Call that URL from an HTTP client with cookies, bearer authentication and request logging disabled. The response was `200` with `"sku": "APX-42"`.
+3. Revoke the link and repeat the same request. ORDS returned `401`. To check expiry independently, generate a second link with a short custom lifetime, use it once, wait for **Expired** and retry it. That request also returned `401`.
+
+[![The generated link stays hidden in the PAR dialog until explicitly revealed.](screenshots/par-generated.jpg)](screenshots/par-generated.jpg)
+
+[![PAR Links with a 15-minute link and an expired link for the same catalog handler.](screenshots/par-links.jpg)](screenshots/par-links.jpg)
+
 ## Manage OAuth 2.0 clients
 
 Open **OAuth Clients** (page 230) and choose **New client**. The first registration form opens automatically. Choose a unique name and support email.
@@ -68,6 +80,19 @@ The workshop accepts HTTP callback URLs only for loopback development. **URLs an
 For a confidential client, save first and choose **Issue secret**. Copy the client ID, token endpoint and one-time secret to the consuming application's secure configuration. Use **Rotate secret** to replace existing secrets. [ORDS_SECURITY](https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/orddg/ords_security-pl-sql-package-reference.html) also receives a request to revoke sessions. Previously issued tokens can remain usable briefly. Verify the replacement with the actual protected endpoint before relying on the change. **Delete client** removes the registration and assignments.
 
 The workshop displays each new PAR URL or secret in a one-time dialog. Neither value appears in the list or in workshop exports. The UI allows issuance over HTTPS or loopback. Explicitly copying a value places it on the device clipboard. Protect the clipboard and any downstream logs. On a connection failure, refresh before retrying. An interrupted rotation may already have taken effect.
+
+### Verify client credentials in API Explorer
+
+1. Register a **Client credentials** client for a protected test route. Our `catalog.sync` example has the `catalog.reader` role and `catalog.read` privilege. Choose **Issue secret** after registration.
+2. In your HTTP client, send a `POST` to the displayed token endpoint. Use HTTP Basic with the client ID and secret. Set the content type to `application/x-www-form-urlencoded` and the body to `grant_type=client_credentials`. The ORDS response should contain an `access_token`. Keep both the secret and the token out of logs.
+3. In **API Explorer → Authentication**, paste only the access token into **Bearer token**. Under **Response checks**, set the expected status to `200`, the path to `$.sku` and the expected value to `"APX-42"`, including the quotes. Send the GET and look for two **PASS** messages. Choose **Clear token** afterwards.
+4. On a disposable client, rotate the secret. In our run the token endpoint rejected the old secret with `401` and accepted the replacement with `200`. After removing both grants, ORDS still issued a fresh token, but the same GET returned `401`. This checks endpoint authorization separately from client authentication.
+
+[![Client credentials registration with the catalog role and privilege selected.](screenshots/oauth-clients.jpg)](screenshots/oauth-clients.jpg)
+
+[![API Explorer verifies HTTP 200 and the SKU against the protected JSON response.](screenshots/oauth-verified.jpg)](screenshots/oauth-verified.jpg)
+
+[See all eight checks in the Playwright report](screenshots/access-verification.png). The release test used a loopback listener with a temporary APEX developer. The eight checks covered PARs and the client credentials exchange. Authorization code registration was checked separately. A full third-party authorization code exchange remains unverified.
 
 ## Edit SQL and PL/SQL
 

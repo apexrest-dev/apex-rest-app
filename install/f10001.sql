@@ -33,7 +33,7 @@ prompt APPLICATION 10001 - REST Workshop
 -- Application Export:
 --   Application:     10001
 --   Name:            REST Workshop
---   Date and Time:   13:19 Saturday December 26, 2026
+--   Date and Time:   13:40 Saturday December 26, 2026
 --   Exported By:     APEXREST_262_TEST
 --   Flashback:       0
 --   Export Type:     Application Export
@@ -97,7 +97,7 @@ wwv_imp_workspace.create_flow(
 ,p_logo=>'<picture class="rw-brand"><source media="(max-width: 640px)" srcset="#APP_FILES#brand/apexrest-symbol.svg"><img src="#APP_FILES#brand/apexrest-logo.svg" alt="APEXREST"></picture><span class="rw-product">&APP_TITLE.</span>'
 ,p_proxy_server=>nvl(wwv_flow_application_install.get_proxy,'')
 ,p_no_proxy_domains=>nvl(wwv_flow_application_install.get_no_proxy_domains,'')
-,p_flow_version=>'Release 1.0'
+,p_flow_version=>'Release 2.0.0'
 ,p_flow_status=>'AVAILABLE_W_EDIT_LINK'
 ,p_browser_cache=>'N'
 ,p_browser_frame=>'D'
@@ -107,7 +107,7 @@ wwv_imp_workspace.create_flow(
 ,p_error_handling_function=>'rest_workshop_api.handle_error'
 ,p_modernization_available=>'Y'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
-,p_files_version=>2461401131809
+,p_files_version=>2461401133942
 ,p_print_server_type=>'NATIVE'
 ,p_file_storage=>'DB'
 ,p_is_pwa=>'Y'
@@ -10307,7 +10307,7 @@ wwv_flow_imp_shared.create_theme(
 ,p_default_required_label=>1610598484065263269
 ,p_default_navbar_list_template=>2849019392706229583
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_theme_file_prefix(42),'#APEX_FILES#themes/theme_42/26.1/')
-,p_files_version=>2461401131809
+,p_files_version=>2461401133942
 ,p_icon_library=>'FONTAPEX'
 ,p_javascript_file_urls=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '#APEX_FILES#libraries/apex/#MIN_DIRECTORY#widget.stickyWidget#MIN#.js?v=#APEX_VERSION#',
@@ -10855,7 +10855,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23895860461148587)
+ p_id=>wwv_flow_imp.id(23903649440019737)
 ,p_branch_name=>'install-sample-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P100_SAMPLE_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -11019,7 +11019,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23896035236148587)
+ p_id=>wwv_flow_imp.id(23903878927019738)
 ,p_branch_name=>'apply-schema-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:200:&SESSION.::&DEBUG.:200&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -11413,7 +11413,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23896336260148587)
+ p_id=>wwv_flow_imp.id(23904156443019738)
 ,p_branch_name=>'import-module-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P109_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -12005,7 +12005,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23896692566148589)
+ p_id=>wwv_flow_imp.id(23904483725019754)
 ,p_branch_name=>'Open reset sample'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P120_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -12014,7 +12014,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>30
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23896703559148589)
+ p_id=>wwv_flow_imp.id(23904581674019754)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P120_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -12023,7 +12023,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23896833464148589)
+ p_id=>wwv_flow_imp.id(23904600052019754)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:110:&SESSION.::&DEBUG.:110&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -12537,7 +12537,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23897027991148589)
+ p_id=>wwv_flow_imp.id(23904857004019755)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:130:&SESSION.::&DEBUG.:130:P130_ID:&P130_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -12546,7 +12546,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23897164972148589)
+ p_id=>wwv_flow_imp.id(23904970247019755)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P130_MODULE.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -13066,7 +13066,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23897347457148590)
+ p_id=>wwv_flow_imp.id(23905116283019772)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:140:&SESSION.::&DEBUG.:140:P140_ID:&P140_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -13075,7 +13075,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23897423087148590)
+ p_id=>wwv_flow_imp.id(23905249312019772)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:130:&SESSION.::&DEBUG.:130:P130_ID:&P140_TEMPLATE.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -13434,7 +13434,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23897673363148591)
+ p_id=>wwv_flow_imp.id(23905400423019772)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:140:&SESSION.::&DEBUG.:140:P140_ID:&P145_HANDLER.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -13443,7 +13443,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23897793709148591)
+ p_id=>wwv_flow_imp.id(23905504421019772)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:140:&SESSION.::&DEBUG.:140:P140_ID:&P145_HANDLER.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -14014,7 +14014,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23898005830148591)
+ p_id=>wwv_flow_imp.id(23905824975019773)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:150:&SESSION.::&DEBUG.:150&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -14023,7 +14023,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23898151890148591)
+ p_id=>wwv_flow_imp.id(23905917768019773)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:150:&SESSION.::&DEBUG.:150&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -14582,7 +14582,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23898410966148592)
+ p_id=>wwv_flow_imp.id(23906276633019788)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:170:&SESSION.::&DEBUG.:170&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -14591,7 +14591,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23898552174148592)
+ p_id=>wwv_flow_imp.id(23906392725019788)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:170:&SESSION.::&DEBUG.:170&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -14977,7 +14977,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23898892121148593)
+ p_id=>wwv_flow_imp.id(23906657137019789)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:190:&SESSION.::&DEBUG.:190&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -14986,7 +14986,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23898916674148593)
+ p_id=>wwv_flow_imp.id(23906723925019789)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:190:&SESSION.::&DEBUG.:190&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -15272,7 +15272,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23899112950148593)
+ p_id=>wwv_flow_imp.id(23906956347019790)
 ,p_branch_name=>'install-sample-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P200_SAMPLE_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'

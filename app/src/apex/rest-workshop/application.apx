@@ -1,5 +1,6 @@
 app REST-WORKSHOP (
     name: REST Workshop
+    version: Release 2.0.0
     logo {
         type: custom
         customHtml: <picture class="rw-brand"><source media="(max-width: 640px)" srcset="#APP_FILES#brand/apexrest-symbol.svg"><img src="#APP_FILES#brand/apexrest-logo.svg" alt="APEXREST"></picture><span class="rw-product">&APP_TITLE.</span>

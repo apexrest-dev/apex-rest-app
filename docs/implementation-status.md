@@ -2,7 +2,7 @@
 
 ## Installation
 
-The local TEST deployment is REST Workshop 10001, alias `REST-WORKSHOP`, workspace and schema `APEXREST_262_TEST`, Oracle Free `FREEPDB1`. Its existing ORDS listener is bound to loopback port 8080. The test target runs APEX 26.2.0 and ORDS 26.3.2. The APEXlang profile is 26.2 with MMD `26.2.0+3479` and SQLcl `26.3.0.260.1620`.
+The local TEST deployment is REST Workshop 2.0.0, application 10001, alias `REST-WORKSHOP`, workspace and schema `APEXREST_262_TEST`, Oracle Free `FREEPDB1`. Its existing ORDS listener is bound to loopback port 8080. The test target runs APEX 26.2.0 and ORDS 26.3.2. The APEXlang profile is 26.2 with MMD `26.2.0+3479` and SQLcl `26.3.0.260.1620`.
 
 The application contains 21 pages including global and login, 49 regions, 80 items, 47 buttons and 42 processes. Page 200, API Explorer, is the home destination. Page 100, Overview, retains four linked counts and a searchable report. There are no chart regions. Three invoker-rights packages implement definition changes, import and access management. No installation action publishes a REST service or creates an APEX user.
 
@@ -26,7 +26,9 @@ CodeScan is advisory and separate from the compiler. Page 108 permits repeated d
 
 ## Access verification in Chrome
 
-A non-admin developer used the installed application on the loopback ORDS listener. An APEX end user was denied. The screenshots use disposable data. No production service or third-party identity provider was involved.
+The [2.0.0 Playwright report](screenshots/access-verification.png) covers eight live checks against the same protected `GET /catalog/products/APX-42`. The [PAR walkthrough](developer-tools.md#verify-a-generated-link) and [client credentials walkthrough](developer-tools.md#verify-client-credentials-in-api-explorer) show the steps and responses. The screenshots use a disposable client and sample data. The checks below also include earlier development runs.
+
+A non-admin developer used the installed application on the loopback ORDS listener. An APEX end user was denied. No production service or third-party identity provider was involved.
 
 - The handler editor and API Explorer both opened the selected handler on page 220. Cancelling created no PAR. A protected GET returned 401 without access, 200 through a newly issued URL, and 401 after revocation. A second link expired after two seconds, returned 401 and could be removed. Filtering, searching and cancellation of revocation were exercised.
 - Page 230 registered a client with a role and a privilege. The client secret obtained a token at `/oauth/token` and that token returned 200 from the protected GET. After rotation the old secret returned 401, the new secret obtained a token and the new token returned 200. After removing the grants, a freshly issued token returned 401 from the same handler.
@@ -37,7 +39,7 @@ A non-admin developer used the installed application on the loopback ORDS listen
 
 ## Browser verification
 
-The following observations were made in the in-app browser against the installed application during development. The [screenshots](screenshots/) show the local test environment. No live business data was used.
+The following observations were made in the in-app browser against the installed application during development. The [release screenshots](screenshots/) were captured separately in Chrome on local TEST. No live business data was used.
 
 - An APEX end user was denied access. A non-admin workspace developer could sign in, open the 17 original functional pages and sign out. A fresh entry, repeat sign-in and a login tab reloaded after a full import all opened **API Explorer**. The logo cleared the selected module. The two hidden selectors use request storage and still require session checksums.
 - The Explorer showed the schema status, unpublished sample and request preview. Module scope, search, empty search results, reset, source and details were exercised. **Install Sample** created the unpublished greeting definition after confirmation. The new-module, import and schema links worked. **Overview** displayed its report without charts.
@@ -67,4 +69,4 @@ When a non-admin developer with full schema access is present, also run `@tests/
 1. Edit the relevant pages, package sources or browser tools. Rebuild the JavaScript if the editor sources changed. Run `python3 scripts/package.py`. The generated install and upgrade files are ignored. They belong in the ZIP and the deployed application.
 2. With the desired TEST identity verified and an authorized change, review the APEXREST plan, then apply it using its backup and drift safeguards. Refresh any Oracle-normalized files before further edits and compare the readback. Repeat the checks above.
 3. Export into a new empty directory to avoid SQLcl suffixing an existing filename. Use `apex export -applicationid 10001 -dir dist/export -expType SQL -expSupportingObjects Y` in the same workspace. Verify the app ID, owner, pages, security and supporting scripts. Copy the unchanged Oracle export to `install/f10001.sql`.
-4. Rebuild the ZIP and run `python3 tests/check.py` again. The standard export includes test workspace defaults. App Builder maps these when importing into another workspace.
+4. Match the README release and installer links to the version in `application.apx`. Rebuild the ZIP and run `python3 tests/check.py` again. The standard export includes test workspace defaults. App Builder maps these when importing into another workspace.

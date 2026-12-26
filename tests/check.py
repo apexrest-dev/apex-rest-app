@@ -17,6 +17,14 @@ expected = {0, 100, 105, 108, 109, 110, 120, 130, 140, 145, 150, 160, 170, 180, 
 pages = {int(p.name[1:6]): p.read_text() for p in (src / "pages").glob("*.apx")}
 assert set(pages) == expected
 app = (src / "application.apx").read_text()
+release = re.search(r"^    version: Release (\d+\.\d+\.\d+)$", app, re.M)
+assert release, "Set the REST Workshop release in application.apx"
+version = release[1]
+readme = (root / "README.md").read_text()
+release_url = "https://github.com/apexrest-dev/apex-rest-app/releases"
+assert f"({release_url}/tag/v{version})" in readme, "Link the current release from README.md"
+for filename in ("f10001.sql", "rest-workshop-10001.zip"):
+    assert f"({release_url}/download/v{version}/{filename})" in readme, filename
 assert "scheme: @administration-rights" in app
 assert re.search(r"homeUrl: \{\s*page: 200\s*\}", app)
 assert all(f"#APP_FILES#{name}" in app for name in
@@ -140,6 +148,8 @@ with ZipFile(install / "rest-workshop-10001.zip") as archive:
         for name, sequence, filename in scripts:
             supporting[operation.upper(), name, sequence] = archive.read(base + "/" + filename).decode()
 sql = (install / "f10001.sql").read_text()
+assert re.findall(r"^,p_flow_version=>'([^']+)'$", sql, re.M) == [f"Release {version}"], \
+    "Export the matching REST Workshop version from APEX"
 for expected_sql in ("p_default_application_id=>10001", "p_home_url=>'f?p=&APP_ID.:200:&SESSION.::&DEBUG.'",
                      "#APP_FILES#brand/apexrest-logo.svg", "#APP_FILES#paper.js", "p_release=>'26.2.", "p_data_type=>'CLOB'",
                      "p_page_protection_enabled_y_n=>'Y'", "p_scheme_type=>'NATIVE_APEX_ACCOUNTS'",
@@ -206,4 +216,4 @@ for key in supporting:
 for label, count in (("Pages", len(pages)), ("Items", counts["pageItem"]), ("Regions", counts["region"]),
                      ("Processes", counts["process"]), ("Buttons", counts["button"])):
     assert int(re.search(rf"^-- +{label}: +(\d+)", sql, re.M).group(1)) == count, label
-print(f"Verified app 10001 with {len(pages)} pages, {counts['process']} processes and both import formats.")
+print(f"Verified app 10001 release {version} with {len(pages)} pages, {counts['process']} processes and both import formats.")
