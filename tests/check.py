@@ -16,7 +16,20 @@ assert json.loads((src / ".apex/apexlang.json").read_text())["mmdVersion"] == "2
 expected = {0, 100, 105, 108, 109, 110, 120, 130, 140, 145, 150, 160, 170, 180, 190, 194, 200, 210, 9999}
 pages = {int(p.name[1:6]): p.read_text() for p in (src / "pages").glob("*.apx")}
 assert set(pages) == expected
-assert "scheme: @administration-rights" in (src / "application.apx").read_text()
+app = (src / "application.apx").read_text()
+assert "scheme: @administration-rights" in app
+assert re.search(r"homeUrl: \{\s*page: 200\s*\}", app)
+assert all(f"#APP_FILES#{name}" in app for name in
+           ("brand/apexrest-logo.svg", "brand/apexrest-symbol.svg", "fonts/fonts.css", "apexrest.css", "paper.js"))
+assert "#APP_FILES#brand/apexrest-logo.svg" in pages[9999]
+assert not any("type: chart" in page for page in pages.values())
+assert "'API Explorer', 200" in (src / "shared-components/lists/navigation-menu.apx").read_text()
+assert "pageNumber: 200" in (src / "shared-components/breadcrumbs/breadcrumb.apx").read_text()
+for n in [100, 200]:
+    assert f"rest_workshop_api.install_sample(:P{n}_SAMPLE_ID)" in pages[n]
+    assert "requiresConfirmation: true" in pages[n]
+ids = re.findall(r' id="(rw-[\w-]+)"', pages[200])
+assert len(set(ids)) == len(ids) and {"rw-context", "rw-actions", "rw-start", "rw-explorer"} <= set(ids)
 assert "scheme: @oracle-apex-accounts" in (src / "application.apx").read_text()
 auth = (src / "shared-components/authorizations.apx").read_text()
 for rule in ("apex_authentication.is_authenticated", "u.workspace_id = a.workspace_id",
@@ -64,6 +77,11 @@ for number, entry in [(130, "etag"), (140, "handler"), (200, "explorer"), (210, 
     assert "fileUrls: #APP_FILES#workshop.js" in page and "fileUrls: #APP_FILES#workshop.css" in page
     assert f"RestWorkshop.{entry}();" in page
 assert pages[200].count("point: ajaxCallback") == 2
+# The public home destination must not carry a session checksum. Scope and
+# handler selection survive only for the signed request that opened them.
+for name in ["P200_ID", "P200_MODULE"]:
+    item = pages[200].split(f"pageItem {name} (", 1)[1].split("\n    )", 1)[0]
+    assert "storage: request" in item and "sessionStateProtection: checksumRequiredSessionLevel" in item
 assert "    process " not in pages[210]
 for page in (130,140):
     assert "htmlDomId: rw-save-native" in pages[page]
@@ -86,7 +104,8 @@ with ZipFile(install / "rest-workshop-10001.zip") as archive:
         for name, sequence, filename in scripts:
             supporting[operation.upper(), name, sequence] = archive.read(base + "/" + filename).decode()
 sql = (install / "f10001.sql").read_text()
-for expected_sql in ("p_default_application_id=>10001", "p_release=>'26.2.", "p_data_type=>'CLOB'",
+for expected_sql in ("p_default_application_id=>10001", "p_home_url=>'f?p=&APP_ID.:200:&SESSION.::&DEBUG.'",
+                     "#APP_FILES#brand/apexrest-logo.svg", "#APP_FILES#paper.js", "p_release=>'26.2.", "p_data_type=>'CLOB'",
                      "p_page_protection_enabled_y_n=>'Y'", "p_scheme_type=>'NATIVE_APEX_ACCOUNTS'",
                      "p_button_name=>'RESET_SAMPLE'", "rest_workshop_import.read_sql",
                      "u.is_application_developer = ''Yes''", "u.available_schemas", "APEX developer username",
@@ -109,6 +128,18 @@ assert copied.keys() == {p.relative_to(assets).as_posix() for p in assets.rglob(
 for name, data in copied.items():
     assert data == (assets / name).read_bytes(), name
 assert b"@codemirror/lang-sql" in copied["workshop.js"] and b"MIT License" in copied["workshop.js"]
+for name in re.findall(rb"url\(\./([a-z0-9.-]+\.woff2)\)", copied["fonts/fonts.css"]):
+    assert copied["fonts/" + name.decode()].startswith(b"wOF2")
+assert len([f for f in copied if f.endswith(".woff2")]) == 16
+for name in ("Manrope", "IBM-Plex-Mono"):
+    assert b"SIL OPEN FONT LICENSE" in copied[f"fonts/OFL-{name}.txt"]
+for size in (32, 144, 192, 256, 512):
+    rounded = "-rounded" if size in (144, 256) else ""
+    pixels = copied[f"icons/app-icon-{size}{rounded}.png"]
+    assert pixels[16:24] == size.to_bytes(4, "big") * 2
+assert b"background-image: var(--ar-grid);" in copied["apexrest.css"]
+assert b"rw-paper-toggle" in copied["paper.js"]
+assert "NATIVE_JET_CHART" not in sql
 for block in sql.split("wwv_flow_imp_page.create_page_process(")[1:]:
     definition = block.split("\n);", 1)[0]
     if "p_process_point=>'ON_DEMAND'" in definition:

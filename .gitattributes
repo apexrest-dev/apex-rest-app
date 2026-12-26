@@ -9,3 +9,6 @@ install/f10001.sql -text -whitespace linguist-generated=true
 app/src/apex/**/*.apx whitespace=-blank-at-eof,-blank-at-eol
 # Bundled CodeMirror and the complete dependency notices are generated from editor/.
 app/src/apex/rest-workshop/shared-components/static-files/workshop.js -text -whitespace linguist-generated=true
+*.woff2 binary
+app/src/apex/rest-workshop/shared-components/static-files/fonts/OFL-*.txt -text -whitespace
+*.jpg binary

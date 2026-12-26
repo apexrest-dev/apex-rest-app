@@ -23,45 +23,40 @@ page 200 (
         enableDuplicatePageSubmissions: false
     }
 
-    region page-title (
-        name: API Explorer
-        type: staticContent
-        layout {
-            sequence: 5
-            slot: breadcrumbBar
-        }
-        appearance {
-            template: @/title-bar
-            templateOptions: [
-                #DEFAULT#
-                t-BreadcrumbRegion--useRegionTitle
-            ]
-        }
-    )
-
     region workspace (
         name: API Explorer
         type: staticContent
         source {
             htmlCode:
                 ```html
-                <div id="rw-explorer" class="rw-app rw-explorer">
-                  <aside class="rw-panel rw-index" aria-label="Find a handler">
-                    <div class="rw-pad">
-                      <div class="rw-heading"><h2>Endpoints</h2><button class="rw-btn" type="button" id="rw-reload">Refresh</button></div>
-                      <label class="rw-field">Search routes, modules and code<input id="rw-search" type="search" autocomplete="off" maxlength="160" placeholder="Path, module or source…"></label>
-                      <div class="rw-filters">
-                        <label class="rw-field">Method<select id="rw-method"><option value="">All methods</option><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></label>
-                        <label class="rw-field">Status<select id="rw-status"><option value="">All states</option><option value="PUBLISHED">Published</option><option value="NOT_PUBLISHED">Unpublished</option></select></label>
-                      </div>
-                      <button type="button" id="rw-scope" class="rw-btn" hidden>Show all modules</button>
+                <div class="rw-app rw-desk">
+                  <header class="rw-intro">
+                    <div class="rw-place">
+                      <h1>API Explorer</h1>
+                      <div id="rw-context" class="rw-context"></div>
                     </div>
-                    <div id="rw-list-info" class="rw-subtle rw-pad-x" role="status"></div>
-                    <div id="rw-list" class="rw-list"></div>
-                    <div id="rw-page" class="rw-bar rw-pad"></div>
-                  </aside>
-                  <div id="rw-detail" class="rw-detail" tabindex="-1">
-                    <div class="rw-panel rw-empty" role="status">Loading endpoints…</div>
+                    <div id="rw-actions" class="rw-bar"></div>
+                  </header>
+                  <div id="rw-start" hidden></div>
+                  <div id="rw-loading" class="rw-panel rw-empty" role="status">Loading endpoints…</div>
+                  <div id="rw-explorer" class="rw-explorer" hidden>
+                    <aside class="rw-panel rw-index" aria-label="Find a handler">
+                      <div class="rw-pad">
+                        <div class="rw-heading"><h2>Endpoints</h2><button class="rw-btn" type="button" id="rw-reload">Refresh</button></div>
+                        <label class="rw-field">Search routes, modules and code<input id="rw-search" type="search" autocomplete="off" maxlength="160" placeholder="Path, module or source…"></label>
+                        <div class="rw-filters">
+                          <label class="rw-field">Method<select id="rw-method"><option value="">All methods</option><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></label>
+                          <label class="rw-field">Status<select id="rw-status"><option value="">All states</option><option value="PUBLISHED">Published</option><option value="NOT_PUBLISHED">Unpublished</option></select></label>
+                        </div>
+                        <button type="button" id="rw-scope" class="rw-btn" hidden>Show all modules</button>
+                      </div>
+                      <div id="rw-list-info" class="rw-subtle rw-pad-x" role="status"></div>
+                      <div id="rw-list" class="rw-list"></div>
+                      <div id="rw-page" class="rw-bar rw-pad"></div>
+                    </aside>
+                    <div id="rw-detail" class="rw-detail" tabindex="-1">
+                      <div class="rw-panel rw-empty" role="status">Loading endpoints…</div>
+                    </div>
                   </div>
                 </div>
                 ```
@@ -83,6 +78,9 @@ page 200 (
             region: @workspace
             slot: regionBody
         }
+        sessionState {
+            storage: request
+        }
         security {
             sessionStateProtection: checksumRequiredSessionLevel
         }
@@ -95,8 +93,52 @@ page 200 (
             region: @workspace
             slot: regionBody
         }
+        sessionState {
+            storage: request
+        }
         security {
             sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P200_SAMPLE_ID (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @workspace
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button sample (
+        buttonName: SAMPLE
+        label: Install Sample
+        layout {
+            sequence: 50
+            region: @workspace
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Create the unpublished workshop.sample module? Existing definitions are never overwritten.
+            style: warning
+        }
+        advanced {
+            htmlDomId: rw-install-sample
+        }
+        serverSideCondition {
+            type: noRowsReturned
+            sqlQuery: select 1 from user_ords_modules where name='workshop.sample' or uri_prefix='/workshop-sample/'
         }
     )
 
@@ -188,6 +230,29 @@ page 200 (
         }
     )
 
+    process install-sample (
+        name: install-sample
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_api.install_sample(:P200_SAMPLE_ID); end;
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Unpublished sample installed.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000200003
+        }
+        serverSideCondition {
+            whenButtonPressed: @sample
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
     process list-routes (
         name: LIST_ROUTES
         type: executeCode
@@ -203,7 +268,19 @@ page 200 (
                   l_total number := 0;
                 begin
                   apex_json.open_object;
+                  apex_json.write('schemaName',sys_context('USERENV','CURRENT_SCHEMA'));
+                  apex_json.write('version',ords.installed_version);
+                  for s in (select status,pattern,type from user_ords_schemas) loop
+                    apex_json.write('schemaStatus',s.status);
+                    apex_json.write('alias',s.pattern);
+                    apex_json.write('schemaType',s.type);
+                  end loop;
+                  apex_json.write('schemaUrl',apex_page.get_url(p_page=>105,p_clear_cache=>'105'));
+                  apex_json.write('overviewUrl',apex_page.get_url(p_page=>100,p_clear_cache=>'100'));
+                  apex_json.write('importUrl',apex_page.get_url(p_page=>109,p_clear_cache=>'109'));
                   apex_json.write('modulesUrl',apex_page.get_url(p_page=>110,p_clear_cache=>'110'));
+                  apex_json.write('createUrl',apex_page.get_url(p_page=>120,p_clear_cache=>'120'));
+                  apex_json.write('jsonUrl',apex_page.get_url(p_page=>210,p_clear_cache=>'210'));
                   apex_json.open_array('items');
                   for r in (
                     select h.id, h.method, m.name, m.status, h.source_type,
@@ -247,6 +324,25 @@ page 200 (
         }
         security {
             authorizationScheme: @administration-rights
+        }
+    )
+
+    branch (
+        name: install-sample-redirect
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 120
+                items: {
+                    P120_ID: &P200_SAMPLE_ID.
+                }
+                clearCache: 120
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @sample
         }
     )
 

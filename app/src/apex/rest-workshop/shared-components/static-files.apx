@@ -1,3 +1,118 @@
+file apexrest.css (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "brand/apexrest-logo.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "brand/apexrest-symbol.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "brand/favicon.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file "fonts/OFL-IBM-Plex-Mono.txt" (
+    mimeType: text/plain
+    charSet: utf-8
+)
+
+file "fonts/OFL-Manrope.txt" (
+    mimeType: text/plain
+    charSet: utf-8
+)
+
+file "fonts/fonts.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-400-cyrillic-ext.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-400-cyrillic.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-400-latin-ext.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-400-latin.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-500-cyrillic-ext.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-500-cyrillic.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-500-latin-ext.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-500-latin.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-600-cyrillic-ext.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-600-cyrillic.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-600-latin-ext.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/ibm-plex-mono-600-latin.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/manrope-variable-cyrillic-ext.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/manrope-variable-cyrillic.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/manrope-variable-latin-ext.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
+file "fonts/manrope-variable-latin.woff2" (
+    mimeType: font/woff2
+    charSet: utf-8
+)
+
 file "icons/app-icon-144-rounded.png" (
     mimeType: image/png
     charSet: utf-8
@@ -20,6 +135,11 @@ file "icons/app-icon-32.png" (
 
 file "icons/app-icon-512.png" (
     mimeType: image/png
+    charSet: utf-8
+)
+
+file paper.js (
+    mimeType: application/javascript
     charSet: utf-8
 )
 

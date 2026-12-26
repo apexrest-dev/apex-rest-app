@@ -66,7 +66,7 @@ def build():
         for path in sorted(APX.rglob("*")):
             if not path.is_file() or path.name == ".DS_Store":
                 continue
-            if path.is_symlink() or path.suffix not in {".apx", ".sql", ".json", ".png", ".js", ".css"}:
+            if path.is_symlink() or path.suffix not in {".apx", ".sql", ".json", ".png", ".js", ".css", ".svg", ".woff2", ".txt"}:
                 raise ValueError(f"Unexpected file in application source: {path}")
             entry = ZipInfo(path.relative_to(APX).as_posix())
             entry.external_attr = 0o100644 << 16

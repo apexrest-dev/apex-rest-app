@@ -21,6 +21,9 @@ page 9999 (
         name: Login
         title: &APP_TITLE.
         type: staticContent
+        source {
+            htmlCode: <p class="rw-login-help">Sign in with your APEX workspace developer account.</p>
+        }
         layout {
             sequence: 10
             slot: contentBody
@@ -30,7 +33,7 @@ page 9999 (
             templateOptions: #DEFAULT#
         }
         image {
-            fileUrl: #APP_FILES#icons/app-icon-512.png
+            fileUrl: #APP_FILES#brand/apexrest-logo.svg
         }
     )
 

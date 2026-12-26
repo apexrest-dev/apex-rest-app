@@ -9,7 +9,7 @@ begin
   select count(*) into l_count from apex_applications
     where application_id=10001 and owner=user and workspace='APEXREST_262_TEST' and alias='REST-WORKSHOP';
   if l_count<>1 then raise_application_error(-20504,'Expected REST Workshop TEST'); end if;
-  apex_session.create_session(p_app_id=>10001,p_page_id=>100,p_username=>l_subject);
+  apex_session.create_session(p_app_id=>10001,p_page_id=>200,p_username=>l_subject);
   if nvl(sys_context('APEX$SESSION','APP_USER'),'-')<>l_subject
      or sys_context('APEX$SESSION','WORKSPACE_ID') is null then
     raise_application_error(-20504,'Missing independent session context');

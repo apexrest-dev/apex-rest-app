@@ -115,6 +115,10 @@ begin
     run_proc(120,'Reset sample');
     run_proc(120,'load-definition');
     run_proc(120,'remove-definition');
+    run_proc(200,'install-sample');
+    set_item('P120_ID',v('P200_SAMPLE_ID'));
+    run_proc(120,'load-definition');
+    run_proc(120,'remove-definition');
   end if;
   rollback to sess;
   apex_session.delete_session;

@@ -20,7 +20,7 @@ begin
   if l_subject is null then
     raise_application_error(-20504,'This check requires an unlocked non-admin developer with full schema access.');
   end if;
-  apex_session.create_session(p_app_id=>10001,p_page_id=>100,p_username=>l_subject);
+  apex_session.create_session(p_app_id=>10001,p_page_id=>200,p_username=>l_subject);
   l_allowed := apex_authorization.is_authorized('Administration Rights');
   if nvl(sys_context('APEX$SESSION','APP_USER'),'-') <> l_subject or l_allowed is null or not l_allowed then
     raise_application_error(-20504,'Expected developer access');

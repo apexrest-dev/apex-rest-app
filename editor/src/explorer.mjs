@@ -1,3 +1,4 @@
+import {home} from "./home.mjs";
 import {byId, el, group, bar, button, toggle, copyButton, link, input, field,
         note, details, tabs, setStatus, download} from "./ui.mjs";
 import {codeEditor, sourceLang} from "./editor.mjs";
@@ -339,6 +340,7 @@ function renderRoute(record) {
 }
 
 export function explorer() {
+  const desk = home();
   const detail = byId("rw-detail");
   const list = byId("rw-list");
   const pager = byId("rw-page");
@@ -397,16 +399,25 @@ export function explorer() {
       pager.replaceChildren();
       const count = result.total;
       if (offset > 0 && !count) { offset = 0; return load(); }
+      const filtered = search.value || method.value || status.value || scoped;
+      const noEndpoints = !count && !filtered && !current?.busy();
+      desk.show(result, noEndpoints, () => load(true));
+      if (noEndpoints) {
+        ++routeSeq;
+        selected = "";
+        current?.destroy();
+        current = null;
+        detail.replaceChildren();
+        return;
+      }
       summary.textContent = count ? (offset+1) + "–" + (offset+result.items.length) + " of " + count : "No matching endpoints";
       if (!count) {
-        const filter = search.value || method.value || status.value || scoped;
-        const message = filter ? "Try another search or clear the filters." : "Create a module and add its first handler, or install the sample on Overview.";
-        if (!selected) detail.replaceChildren(empty(message));
-        pager.append(filter ? button("Clear filters",() => {
+        if (!selected) detail.replaceChildren(empty("Try another search or clear the filters."));
+        pager.append(button("Clear filters",() => {
           search.value = method.value = status.value = scoped = "";
           scope.hidden = true;
           resetList();
-        }) : link("Open Modules",result.modulesUrl,"rw-btn rw-primary"));
+        }));
       }
       for (const route of result.items) {
         const choose = button("", () => {
@@ -425,6 +436,7 @@ export function explorer() {
       else if (!selected && count) pick(result.items[0].id);
     } catch {
       if (seq !== listSeq) return;
+      desk.failed(() => load(true));
       summary.textContent = "Search failed. Refresh or sign in again.";
       if (!current) detail.replaceChildren(empty("The endpoint list is unavailable."));
     }

@@ -1,0 +1,247 @@
+/* APEXREST for Universal Theme. The grid belongs to the page, never the editor. */
+:root {
+  --ar-paper: #faf9f6;
+  --ar-ink: #1e1e1e;
+  --ar-muted: #62615e;
+  --ar-line: #dedcd6;
+  --ar-rule: #c9c7c1;
+  --ar-red: #cf3224;
+  --ar-signal: #b82e2e;
+  --ar-tint: #fff1ed;
+  --ar-green: #286348;
+  --ar-mono: "IBM Plex Mono", Consolas, monospace;
+  --ar-font: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --ar-grid-line: rgb(110 126 143 / 10%);
+  --ar-grid: linear-gradient(90deg, var(--ar-grid-line) 1px, transparent 1px),
+             linear-gradient(0deg, var(--ar-grid-line) 1px, transparent 1px);
+  --ar-shadow: 0 2px 4px #44382506, 0 5px 16px #44382504;
+
+  color-scheme: light;
+  --a-base-font-family: var(--ar-font);
+  --a-base-font-family-mono: var(--ar-mono);
+  --a-base-font-weight-semibold: 650;
+  --ut-palette-primary: var(--ar-red);
+  --ut-palette-primary-text: var(--ar-signal);
+  --ut-palette-primary-contrast: white;
+  --ut-palette-primary-shade: var(--ar-tint);
+  --ut-focus-outline-color: var(--ar-signal);
+  --ut-link-text-color: var(--ar-signal);
+  --ut-link-hover-text-color: var(--ar-ink);
+  --ut-body-text-color: var(--ar-ink);
+  --ut-body-background-color: var(--ar-paper);
+  --ut-header-height: 4rem;
+  --ut-header-background-color: var(--ar-paper);
+  --ut-header-text-color: var(--ar-ink);
+  --ut-header-border-color: var(--ar-line);
+  --ut-header-box-shadow: 0 1px var(--ar-line);
+  --ut-body-nav-background-color: white;
+  --ut-body-nav-text-color: var(--ar-ink);
+  --ut-body-nav-border-color: var(--ar-line);
+  --ut-body-nav-scrollbar-thumb-background-color: var(--ar-rule);
+  --ut-body-nav-scrollbar-track-background-color: white;
+  --ut-body-title-background-color: var(--ar-paper);
+  --ut-body-title-text-color: var(--ar-ink);
+  --ut-body-title-border-color: var(--ar-line);
+  --ut-body-title-border-width: 1px;
+  --ut-body-title-box-shadow: none;
+  --ut-component-text-title-color: var(--ar-ink);
+  --ut-component-text-default-color: var(--ar-ink);
+  --ut-component-text-muted-color: var(--ar-muted);
+  --ut-component-border-color: var(--ar-line);
+  --ut-component-border-radius: .5rem;
+  --ut-component-inner-border-color: var(--ar-line);
+  --ut-component-background-color: white;
+  --ut-component-toolbar-background-color: var(--ar-paper);
+  --ut-component-box-shadow: var(--ar-shadow);
+  --ut-footer-border-color: var(--ar-line);
+  --a-button-border-radius: .3rem;
+}
+body { color: var(--ar-ink); font-family: var(--ar-font); -webkit-font-smoothing: antialiased; }
+::selection { color: var(--ar-ink); background: #ffd541; }
+body.t-PageBody, body.t-PageBody--login {
+  background-color: var(--ar-paper);
+  background-image: var(--ar-grid);
+  background-position: center top;
+  background-size: 24px 24px;
+}
+.t-Body, .t-Body-main, .t-Body-content { background: transparent; }
+.t-Header .t-Header-branding { background: var(--ar-paper); color: var(--ar-ink); }
+.t-Header .t-Button, .t-Header .t-NavigationBar-item {
+  --a-button-text-color: var(--ar-ink);
+  --a-button-hover-text-color: var(--ar-ink);
+  --a-button-hover-background-color: #efede8;
+  --a-button-active-background-color: var(--ar-tint);
+  --a-button-active-text-color: var(--ar-signal);
+  color: var(--ar-ink);
+}
+.t-Header .t-Header-logo-link { display: flex; align-items: center; gap: 1.15rem; text-decoration: none; }
+.t-Header .rw-brand { display: flex; align-items: center; flex-shrink: 0; }
+.t-Header .rw-brand img { display: block; width: 164px; height: auto; max-height: none; }
+.t-Header .rw-product {
+  font: 650 1rem/1.5 var(--ar-font);
+  border-left: 1px solid var(--ar-rule);
+  padding-left: 1.15rem;
+  letter-spacing: -.025em;
+  color: var(--ar-ink);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.t-Body-nav .t-TreeNav {
+  --a-treeview-node-text-color: #42413f;
+  --a-treeview-node-icon-color: var(--ar-muted);
+  --a-treeview-node-selected-text-color: var(--ar-signal);
+  --a-treeview-node-selected-icon-color: var(--ar-signal);
+  --a-treeview-node-selected-background-color: var(--ar-tint);
+  --a-treeview-node-focused-text-color: var(--ar-ink);
+  --a-treeview-node-focused-background-color: #f1efea;
+  --a-treeview-node-focused-shadow: inset 0 0 0 2px var(--ar-signal);
+  --a-treeview-node-font-size: .865rem;
+  --a-treeview-node-font-weight: 575;
+  --ut-treeview-icon-opacity: 1;
+  padding-top: .65rem;
+}
+.t-Body-nav .t-TreeNav .a-TreeView-node--topLevel { border: 0; }
+.t-Body-nav .t-TreeNav .a-TreeView-node--topLevel ul,
+.t-Body-nav .t-TreeNav .a-TreeView-node--topLevel.is-collapsible > .a-TreeView-row {
+  background: var(--ar-paper);
+  color: var(--ar-ink);
+}
+.t-Body-nav .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row:is(.is-current,.is-current--top,.is-selected) {
+  background: var(--ar-tint);
+  box-shadow: inset 3px 0 var(--ar-red);
+}
+.t-Body-nav .t-TreeNav .a-TreeView-node--topLevel .a-TreeView-row.is-hover { background: #f1efea !important; }
+.t-Body-nav .t-TreeNav .a-TreeView-row.is-focused { outline: 2px solid var(--ar-signal); outline-offset: -2px; }
+.t-Body-nav .t-TreeNav .a-TreeView-content { color: #42413f; }
+.t-Body-nav .t-TreeNav .a-TreeView-content:is(.is-current,.is-current--top,.is-selected) { color: var(--ar-signal); }
+.t-Body-nav .t-TreeNav .a-TreeView-content .fa, .t-Body-nav .t-TreeNav .a-TreeView-toggle { color: inherit; }
+.t-Body-title .t-BreadcrumbRegion-titleText {
+  font: 720 clamp(1.35rem, 2.15vw, 1.85rem)/1.2 var(--ar-font);
+  letter-spacing: -.04em;
+}
+.t-Region .t-Region-title, .a-CardView .a-CardView-title { letter-spacing: -.025em; font-weight: 700; }
+.t-Region, .a-IRR, .a-CardView { border-color: var(--ar-line); }
+.t-Region .t-Region-header, .a-IRR .a-IRR-toolbar { background-color: white; }
+.t-Region .t-Region-body { overflow-wrap: anywhere; }
+.t-Region .t-Region-buttons { flex-wrap: wrap; }
+.t-Region .t-Region-buttons-left, .t-Region .t-Region-buttons-right {
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 1;
+  flex-wrap: wrap;
+  row-gap: .4rem;
+}
+.t-Region .t-Region-buttons-right { margin-inline-start: auto; }
+.t-Form-label, .t-Form-labelContainer, .a-IRR .a-IRR-header { font-weight: 625; }
+.t-Region .t-Button, .t-ButtonRegion .t-Button { font-weight: 650; }
+.t-Button.t-Button--hot, .a-Button.a-Button--hot, .ui-button.ui-button--hot {
+  --a-button-background-color: var(--ar-red);
+  --a-button-text-color: white;
+  --a-button-border-color: transparent;
+  --a-button-hover-background-color: var(--ar-signal);
+  --a-button-hover-text-color: white;
+  --a-button-hover-border-color: transparent;
+  --a-button-active-background-color: #98211b;
+  --a-button-active-text-color: white;
+  background-color: var(--ar-red);
+  color: white;
+}
+.t-Button.t-Button--hot:hover, .a-Button.a-Button--hot:hover, .ui-button.ui-button--hot:hover { background-color: var(--ar-signal); }
+body :is(code,pre) { font-family: var(--ar-mono); }
+.t-Footer { background-color: transparent; color: var(--ar-muted); }
+
+/* Sign in with the native APEX Accounts form. */
+.t-Login-bg { background: transparent; }
+.t-Login-bgImg { display: none; }
+.t-Login-region .t-Login-body { display: flex; flex-direction: column; }
+.t-Login-region .t-Login-body .rw-login-help { order: -1; margin: .55rem auto 1.45rem; }
+.t-Login-region .t-Login-body .t-Form-fieldContainer { min-width: 0; width: 100%; }
+.t-Login-region .t-Login-body .t-Form-label { font-size: .85rem; }
+.t-Login-container .t-Login-region {
+  --ut-login-region-padding: clamp(1.4rem, 5vw, 2.6rem);
+  --ut-login-region-max-width: 27rem;
+  --ut-login-region-filter: none;
+  background: white;
+  border: 1px solid var(--ar-line);
+  border-radius: .8rem;
+  box-shadow: 0 2px 3px #312d2506,0 16px 42px #312d2511;
+}
+.t-Login-region .t-Login-header { padding: 0; text-align: center; }
+.t-Login-region img.t-Login-logo {
+  display: block;
+  width: min(212px, 100%);
+  height: auto;
+  max-height: none;
+  border-radius: 0;
+  object-fit: contain;
+  box-shadow: none;
+  margin: 0 auto 1.65rem;
+  background: transparent;
+}
+.t-Login-region span.t-Login-logo { display: none; }
+.t-Login-region .t-Login-title {
+  color: var(--ar-ink);
+  font: 725 1.75rem/1.25 var(--ar-font);
+  letter-spacing: -.045em;
+  margin: 0;
+}
+.rw-login-help { color: var(--ar-muted); font: 500 .9rem/1.55 var(--ar-font); text-align: center; max-width: 17rem; }
+.t-Login-region .apex-item-text { background: white; color: var(--ar-ink); border-radius: .35rem; min-height: 2.95rem; }
+.t-Login-region .t-Login-buttons .t-Button { min-height: 2.95rem; font: 700 .95rem/1.4 var(--ar-font); }
+.t-Login-region .t-Login-links:empty, .t-Login-region .t-Login-subRegions:empty { display: none; }
+
+@media (max-width: 640px) {
+  :root { --ut-header-height: 3.5rem; }
+  .t-Header .t-Header-logo-link { gap: .7rem; }
+  .t-Header .rw-brand img { width: 35px; }
+  .t-Header .rw-product { border: none; padding: 0; font-size: .95rem; }
+  .t-Login-region .apex-item-text { font-size: 1rem; }
+  .t-Region .t-Region-buttons .t-Button { min-height: 2.25rem; }
+  .t-Region .t-Region-buttons-right { justify-content: flex-start; margin-inline-start: 0; }
+}
+@media print {
+  body.t-PageBody, .t-Body-main { background: white; }
+}
+
+/* This preference only changes the paper behind the native regions. */
+:root.rw-plain { --ar-grid: none; }
+.rw-paper-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .52rem;
+  min-height: 2.2rem;
+  padding: .38rem .7rem;
+  border: 1px solid var(--ar-line);
+  border-radius: .36rem;
+  font: 645 .8rem/1.3 var(--ar-font);
+  color: var(--ar-muted);
+  background: white;
+  cursor: pointer;
+}
+.rw-paper-toggle::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 4px, currentColor 4px) top left / 5px 100%,
+              linear-gradient(transparent 4px, currentColor 4px) top left / 100% 5px;
+}
+.rw-paper-toggle[aria-pressed=true] { color: var(--ar-signal); background: var(--ar-tint); border-color: #e8c1b9; }
+.rw-paper-toggle:hover { border-color: currentColor; }
+.rw-paper-toggle:focus-visible { outline: 2px solid var(--ar-signal); outline-offset: 3px; }
+.t-Header-navBar--center .rw-paper-toggle { margin-inline-end: .75rem; }
+.t-Login-container .t-Login-containerHeader { display: flex; justify-content: flex-end; padding: 1rem .75rem 0; }
+@media (min-height: 680px) {
+  .t-Login-container .t-Login-containerHeader { position: absolute; top: 0; right: 0; z-index: 1; }
+}
+@media (max-width: 745px) {
+  .t-Header .rw-paper-toggle { margin-inline-end: .2rem; width: 2.35rem; padding-inline: 0; }
+  .t-Header .rw-paper-toggle span { display: none; }
+}
+@media (max-width: 340px) {
+  .t-Header .rw-product { font-size: .83rem; }
+}

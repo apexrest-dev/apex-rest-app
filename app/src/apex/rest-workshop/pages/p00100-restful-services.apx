@@ -1,7 +1,7 @@
 page 100 (
-    name: RESTful Services
+    name: Overview
     alias: RESTFUL-SERVICES
-    title: RESTful Services
+    title: Overview
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
@@ -12,44 +12,6 @@ page 100 (
     advanced {
         enableDuplicatePageSubmissions: false
     }
-
-    region aliases (
-        name: Object aliases
-        type: chart
-        layout {
-            sequence: 100
-            slot: body
-            startNewRow: false
-            columnSpan: 4
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-        serverSideCondition {
-            type: rowsReturned
-            sqlQuery: select 1 from user_ords_enabled_objects
-        }
-        chart {
-            type: donut
-        }
-
-        series s1 (
-            name: Object aliases
-            execution {
-                sequence: 10
-            }
-            source {
-                type: sqlQuery
-                sqlQuery: select case when lower(parsing_object)=lower(object_alias) then 'Original name' else 'Aliased' end category, count(*) total from user_ords_enabled_objects group by case when lower(parsing_object)=lower(object_alias) then 'Original name' else 'Aliased' end
-            }
-            columnMapping {
-                label: CATEGORY
-                value: TOTAL
-            }
-        )
-
-    )
 
     region definition (
         name: Schema
@@ -159,7 +121,7 @@ page 100 (
     )
 
     region page-title (
-        name: RESTful Services
+        name: Overview
         type: staticContent
         layout {
             sequence: 5
@@ -219,43 +181,6 @@ page 100 (
             }
             security {
                 authorizationScheme: @administration-rights
-            }
-        )
-
-    )
-
-    region publication (
-        name: Module status
-        type: chart
-        layout {
-            sequence: 80
-            slot: body
-            columnSpan: 4
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-        serverSideCondition {
-            type: rowsReturned
-            sqlQuery: select 1 from user_ords_modules
-        }
-        chart {
-            type: donut
-        }
-
-        series s1 (
-            name: Module status
-            execution {
-                sequence: 10
-            }
-            source {
-                type: sqlQuery
-                sqlQuery: select replace(initcap(status),'_',' ') category, count(*) total from user_ords_modules group by status
-            }
-            columnMapping {
-                label: CATEGORY
-                value: TOTAL
             }
         )
 
@@ -485,44 +410,6 @@ page 100 (
                 sequence: 3
             )
 
-        )
-
-    )
-
-    region security (
-        name: Module privileges
-        type: chart
-        layout {
-            sequence: 90
-            slot: body
-            startNewRow: false
-            columnSpan: 4
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-        }
-        serverSideCondition {
-            type: rowsReturned
-            sqlQuery: select 1 from user_ords_modules
-        }
-        chart {
-            type: donut
-        }
-
-        series s1 (
-            name: Module privileges
-            execution {
-                sequence: 10
-            }
-            source {
-                type: sqlQuery
-                sqlQuery: select case when pm.privilege_id is null then 'No direct privilege' else 'Assigned' end category, count(*) total from user_ords_modules m left join user_ords_privilege_modules pm on pm.module_id=m.id group by case when pm.privilege_id is null then 'No direct privilege' else 'Assigned' end
-            }
-            columnMapping {
-                label: CATEGORY
-                value: TOTAL
-            }
         )
 
     )
