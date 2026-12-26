@@ -319,7 +319,8 @@ function renderRoute(record) {
   const source = group("rw-source");
   const title = group("rw-route-header",
     bar(link(record.module,record.moduleUrl),el("span","rw-state",labelFor(record))),
-    bar(link("Template",record.templateUrl,"rw-btn"),link("Edit handler",record.handlerUrl,"rw-btn rw-primary")));
+    bar(link("Template",record.templateUrl,"rw-btn"),link("Generate PAR",record.parUrl,"rw-btn"),
+      link("Edit handler",record.handlerUrl,"rw-btn rw-primary")));
   const path = group("rw-route-title",methodBadge(record.method), el("code","",pathName(record)));
   let editor;
   const filterNotice = note("This handler is outside the current results. Select a matching endpoint to switch.");

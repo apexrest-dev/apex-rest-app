@@ -1,0 +1,127 @@
+page 230 (
+    name: OAuth Clients
+    alias: OAUTH-CLIENTS
+    title: OAuth Clients
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#workshop.js
+        executeWhenPageLoads: RestWorkshop.clients();
+    }
+    css {
+        fileUrls: #APP_FILES#workshop.css
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region workspace (
+        name: OAuth Clients
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <section id="rw-access" class="rw-app rw-desk rw-access" aria-label="OAuth Clients">
+                  <header class="rw-intro">
+                    <div class="rw-place">
+                      <h1>OAuth Clients</h1>
+                      <div id="rw-access-context" class="rw-context"></div>
+                    </div>
+                    <div id="rw-access-tools" class="rw-bar"></div>
+                  </header>
+                  <div id="rw-access-status" class="rw-report" role="status">Loading…</div>
+                  <div id="rw-access-content"></div>
+                </section>
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    process list-clients (
+        name: LIST_CLIENTS
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_access.ajax('LIST_CLIENTS'); end;
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 760000000230001
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process save-client (
+        name: SAVE_CLIENT
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_access.ajax('SAVE_CLIENT'); end;
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 760000000230002
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process issue-secret (
+        name: ISSUE_SECRET
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_access.ajax('ISSUE_SECRET'); end;
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 760000000230003
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process delete-client (
+        name: DELETE_CLIENT
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_access.ajax('DELETE_CLIENT'); end;
+        }
+        execution {
+            sequence: 40
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 760000000230004
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+)

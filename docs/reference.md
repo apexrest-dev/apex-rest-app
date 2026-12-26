@@ -23,9 +23,19 @@ The reference was the page, region, field and button metadata of application 485
 | --- | --- |
 | 200 · API Explorer | Home, schema context, sample, full-text search, module filtering, saved source, parameter and privilege details, HTTP requests, JSON checks and response comparison. |
 | 210 · JSON Tools | Browser-only JSON editor, file import and download, validation, formatting, path inspection and comparison. |
+| 220 · PAR Links | Search handlers, issue a time-limited pre-authenticated request, filter by status, review remaining lifetime, revoke links and clear expired records. |
+| 230 · OAuth Clients | Register, edit, rename and remove clients. Assign roles and privileges, edit token lifetimes, copy IDs and endpoints and rotate confidential credentials. |
 | 130, 140 · Editors | SQL, PL/SQL and JavaScript highlighting, ETag query editing, code snippets, bind navigation, change review, search and keyboard save. |
 
 The [developer guide](developer-tools.md) covers the test workflow and the limits of each tool. The APEXREST theme uses local assets, a light workspace and a switchable grid.
+
+## Access management
+
+`REST_WORKSHOP_ACCESS` runs with invoker rights. Page and process authorization require the same workspace developer access as the Explorer. Each AJAX callback binds a specific operation. Changes require a POST, a page and session key and a current record revision for edits. One-time URL and secret responses use `Cache-Control: no-store`. The client list only reads public identifiers, configuration and issue timestamps. Client IDs and internal numeric IDs remain strings in the browser.
+
+The reference installation uses ORDS 26.3.2. It exposes `ORDS_PAR.DEFINE_FOR_HANDLER`, `PAR_EXPIRATION_BY_ALIAS` and `REVOKE_PAR_BY_ALIAS`, plus `ORDS_SECURITY` client, role and secret APIs. Check these routines and the columns in `USER_ORDS_CLIENTS`, `USER_ORDS_CLIENT_ROLES`, `USER_ORDS_CLIENT_PRIVILEGES` and `USER_ORDS_PAR` before installing on another ORDS release. Revocation resolves a PAR record's alias inside the parsing schema. Generation supports published ORDS handlers with base-path schema mappings.
+
+APEX-linked registrations and reserved `oracle.*` clients stay outside the client list. Clients with unsupported grant types or system assignments are read-only. Editable assignments are limited to local, non-reserved roles and privileges. Privilege names containing a comma cannot be represented in the ORDS list argument. Client credential issuance is a separate action. The interface keeps unsaved form edits separate from deletion and rotation.
 
 ## Boundaries
 
@@ -44,6 +54,6 @@ The [ORDS package reference](https://docs.oracle.com/en/database/oracle/oracle-r
 
 The package uses rename, publication and origin APIs where possible. Before a required rebuild, it reads the affected descendants, restores them in dependency order, then compares them to the original. Parameter removal rebuilds only its handler and restores siblings. Dependent pre-authenticated requests block the affected rebuild. A revision value detects changes since the editor loaded. This is optimistic checking, so serialize concurrent administrative changes to a module. ORDS can assign new child IDs after a rebuild.
 
-The application owns the transaction. Neither package commits. The SQL reader rolls back to its savepoint on invalid input. Avoid catching a package error and committing a partially completed caller transaction.
+The existing definition and SQL import packages rely on the caller's transaction. The SQL reader rolls back to its savepoint on invalid input. The access package isolates registration and role edits with a savepoint. **ORDS 26.3.2 commits during secret rotation**, including when session revocation is disabled. Run `issue_secret` only in an independent request with no pending edits. The workshop uses a dedicated AJAX callback for this purpose.
 
 See also Oracle's [26.1 module guide](https://docs.oracle.com/en/database/oracle/apex/26.1/aeutl/managing-restful-service-modules.html) and [26.1 Workshop navigation and transfer guide](https://docs.oracle.com/en/database/oracle/apex/26.1/aeutl/accessing-restful-services.html).

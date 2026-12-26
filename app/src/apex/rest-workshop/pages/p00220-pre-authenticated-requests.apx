@@ -1,0 +1,124 @@
+page 220 (
+    name: Pre-Authenticated Requests
+    alias: PRE-AUTHENTICATED-REQUESTS
+    title: Pre-Authenticated Requests
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#workshop.js
+        executeWhenPageLoads: RestWorkshop.pars();
+    }
+    css {
+        fileUrls: #APP_FILES#workshop.css
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region workspace (
+        name: Pre-Authenticated Requests
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <section id="rw-access" class="rw-app rw-desk rw-access" aria-label="Pre-Authenticated Requests">
+                  <header class="rw-intro">
+                    <div class="rw-place">
+                      <h1>Pre-Authenticated Requests</h1>
+                      <div id="rw-access-context" class="rw-context"></div>
+                    </div>
+                    <div id="rw-access-tools" class="rw-bar"></div>
+                  </header>
+                  <div id="rw-access-status" class="rw-report" role="status">Loading…</div>
+                  <div id="rw-access-content"></div>
+                </section>
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P220_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @workspace
+            slot: regionBody
+        }
+        sessionState {
+            storage: request
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    process list-pars (
+        name: LIST_PARS
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_access.ajax('LIST_PARS'); end;
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 760000000220001
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process generate-par (
+        name: GENERATE_PAR
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_access.ajax('GENERATE_PAR'); end;
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 760000000220002
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process revoke-par (
+        name: REVOKE_PAR
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_access.ajax('REVOKE_PAR'); end;
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 760000000220003
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+)

@@ -186,6 +186,7 @@ page 200 (
                     apex_json.write('schemaType',r.type);
                     apex_json.write('schemaStatus',r.schema_status);
                     apex_json.write('handlerUrl',edit_url(140,r.id));
+                    apex_json.write('parUrl',edit_url(220,r.id));
                     apex_json.write('templateUrl',edit_url(130,r.template_id));
                     apex_json.write('moduleUrl',edit_url(120,r.module_id));
                     apex_json.open_array('params');

@@ -13,7 +13,7 @@ assert config["toolchain"]["profile"] == "26.2"
 assert config["environments"]["test"]["applicationId"] == 10001
 assert json.loads((src / "deployments/default.json").read_text())["app"]["id"] == 10001
 assert json.loads((src / ".apex/apexlang.json").read_text())["mmdVersion"] == "26.2.0+3479"
-expected = {0, 100, 105, 108, 109, 110, 120, 130, 140, 145, 150, 160, 170, 180, 190, 194, 200, 210, 9999}
+expected = {0, 100, 105, 108, 109, 110, 120, 130, 140, 145, 150, 160, 170, 180, 190, 194, 200, 210, 220, 230, 9999}
 pages = {int(p.name[1:6]): p.read_text() for p in (src / "pages").glob("*.apx")}
 assert set(pages) == expected
 app = (src / "application.apx").read_text()
@@ -38,6 +38,23 @@ for rule in ("apex_authentication.is_authenticated", "u.workspace_id = a.workspa
     assert rule in auth, rule
 assert "current_user_in_group" not in auth
 assert "authentication: public" in pages[9999]
+access_callbacks = {
+    220: {"LIST_PARS", "GENERATE_PAR", "REVOKE_PAR"},
+    230: {"LIST_CLIENTS", "SAVE_CLIENT", "ISSUE_SECRET", "DELETE_CLIENT"},
+}
+nav = (src / "shared-components/lists/navigation-menu.apx").read_text()
+for number, actions in access_callbacks.items():
+    page = pages[number]
+    assert f",{number},null," in nav
+    assert page.count("point: ajaxCallback") == len(actions)
+    for action in actions:
+        assert page.count(f"name: {action}\n") == 1
+        assert page.count(f"begin rest_workshop_access.ajax('{action}'); end;") == 1
+    assert "authentication: public" not in page
+assert "P220_ID: &P140_ID." in pages[140]
+assert "apex_json.write('parUrl',edit_url(220,r.id))" in pages[200]
+assert "sessionStateProtection: checksumRequiredSessionLevel" in pages[220]
+assert "storage: request" in pages[220]
 mappings = []
 counts = Counter()
 for number, page in pages.items():
@@ -62,16 +79,22 @@ for number, page in pages.items():
         if number != 9999:
             assert "authorizationScheme: @administration-rights" in process, number
             if "point: ajaxCallback" in process:
-                assert number == 200 and re.search(r"name: (?:LIST_ROUTES|GET_ROUTE)\n", process)
-                assert "from user_ords_handlers" in process
-                assert not re.search(r"(?i)\b(update|insert|delete|execute|commit|rollback)\b", process)
+                if number in access_callbacks:
+                    action = re.search(r"name: (\w+)\n", process)[1]
+                    assert action in access_callbacks[number]
+                    assert f"plsqlCode: begin rest_workshop_access.ajax('{action}'); end;" in process
+                else:
+                    assert number == 200 and re.search(r"name: (?:LIST_ROUTES|GET_ROUTE)\n", process)
+                    assert "from user_ords_handlers" in process
+                    assert not re.search(r"(?i)\b(update|insert|delete|execute|commit|rollback)\b", process)
             elif "point: beforeHeader" not in process:
                 assert "whenButtonPressed: @" in process, number
     mappings += re.findall(r"executionMappingIdentifier: (\d+)", page)
     counts.update(re.findall(r"^    (pageItem|process|button|region) ", page, re.M))
 assert len(set(mappings)) == len(mappings) == counts["process"]
 assert "dataType: clob" in pages[140] and "storage: request" in pages[140]
-for number, entry in [(130, "etag"), (140, "handler"), (200, "explorer"), (210, "jsonTools")]:
+for number, entry in [(130, "etag"), (140, "handler"), (200, "explorer"), (210, "jsonTools"),
+                      (220, "pars"), (230, "clients")]:
     page = pages[number]
     assert page.count("    javaScript {") == page.count("    css {") == 1
     assert "fileUrls: #APP_FILES#workshop.js" in page and "fileUrls: #APP_FILES#workshop.css" in page
@@ -89,6 +112,19 @@ for script in (root / "app/src/database/packages").glob("*.sql"):
     code = script.read_text().lower()
     assert "authid current_user" in code
     assert not re.search(r"execute\s+immediate|dbms_sql\.|^\s*commit\s*;|ords_metadata\.|wwv_flow_", code, re.M)
+access = (root / "app/src/database/packages/0030__rest_workshop_access.sql").read_text().lower()
+for rule in ["ords_par.define_for_handler", "ords_par.revoke_par_by_alias", "ords_par.par_expiration_by_alias",
+             "ords_security.register_client", "ords_security.update_client", "ords_security.rotate_client_secret",
+             "ords_security.grant_client_role", "ords_security.revoke_client_role", "ords_security.delete_client",
+             "apex_authorization.is_authorized('administration rights')", "apex_authentication.is_authenticated",
+             "p_http_cache=>false", "apex_application.g_x02=request_key", "p_revoke_sessions=>true"]:
+    assert rule in access, rule
+assert not re.search(r"\bclient_secret(?:_2)?\b|\bdbms_output\b|\bapex_debug\b|set_session_state",access)
+for name in ["access", "access-model", "clients", "pars"]:
+    js = (root / f"editor/src/{name}.mjs").read_text()
+    assert not re.search(r"innerHTML|sessionStorage|localStorage|console\.|document\.cookie|\.insertAdjacentHTML",js)
+assert "REST_WORKSHOP_ACCESS" in (src / "supporting-objects/supporting-objects.apx").read_text()
+assert "drop package rest_workshop_access;" in (src / "supporting-objects/deinstall-script.sql").read_text()
 supporting = {}
 with ZipFile(install / "rest-workshop-10001.zip") as archive:
     assert archive.testzip() is None
@@ -100,7 +136,7 @@ with ZipFile(install / "rest-workshop-10001.zip") as archive:
         base = f"supporting-objects/{operation}-scripts"
         scripts = re.findall(r'Script "([^"]+)" .*?sequence: (\d+).*?contentFile: (\S+)',
                              archive.read(base + ".apx").decode(), re.S)
-        assert sorted(int(seq) for _, seq, _ in scripts) == [10, 20, 30, 40, 50]
+        assert sorted(int(seq) for _, seq, _ in scripts) == [10, 20, 30, 40, 50, 60, 70]
         for name, sequence, filename in scripts:
             supporting[operation.upper(), name, sequence] = archive.read(base + "/" + filename).decode()
 sql = (install / "f10001.sql").read_text()
@@ -111,7 +147,9 @@ for expected_sql in ("p_default_application_id=>10001", "p_home_url=>'f?p=&APP_I
                      "u.is_application_developer = ''Yes''", "u.available_schemas", "APEX developer username",
                      "p_process_name=>'GET_ROUTE'", "p_process_name=>'LIST_ROUTES'",
                      "RestWorkshop.handler();", "RestWorkshop.etag();", "RestWorkshop.explorer();",
-                     "RestWorkshop.jsonTools();", "p_button_name=>'TEST_HANDLER'"):
+                     "RestWorkshop.jsonTools();", "p_button_name=>'TEST_HANDLER'",
+                     "RestWorkshop.pars();", "RestWorkshop.clients();", "p_button_name=>'CREATE_PAR'",
+                     *(f"p_process_name=>'{action}'" for actions in access_callbacks.values() for action in actions)):
     assert expected_sql in sql, expected_sql
 # Oracle stores each static file as an indexed hex stream. Compare all
 # distributed assets, including JS and CSS, against their authored bytes.

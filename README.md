@@ -2,7 +2,7 @@
 
 # REST Workshop for Oracle APEX
 
-Manage Oracle REST Data Services (ORDS) in your APEX workspace. Find a route, edit its SQL or PL/SQL, inspect the request and check the JSON response in one application.
+Manage Oracle REST Data Services (ORDS) in your APEX workspace. Find a route, edit SQL or PL/SQL, test responses, issue time-limited links and manage OAuth 2.0 clients in one application.
 
 Oracle [removed the RESTful Services editor from SQL Workshop in APEX 26.2](https://docs.oracle.com/en/database/oracle/apex/26.2/htmrn/desupported-features.html). REST Workshop brings that workflow back as a standalone, open-source APEX application. It works with the ORDS definitions already in your parsing schema.
 
@@ -16,7 +16,7 @@ Oracle [removed the RESTful Services editor from SQL Workshop in APEX 26.2](http
 
 1. Choose a development or test workspace and the parsing schema that owns your ORDS definitions. Check that ID **10001**, alias **REST-WORKSHOP** and the package names below are available. Back up an existing installation before upgrading.
 2. In **App Builder → Import**, upload [f10001.sql](install/f10001.sql) as an application. Review the target workspace and parsing schema in the wizard. Keep application ID **10001**.
-3. Select **Install Supporting Objects** or **Upgrade Supporting Objects**. This creates or replaces `REST_WORKSHOP_API` and `REST_WORKSHOP_IMPORT`. The schema needs `CREATE PROCEDURE`, access to the `USER_ORDS_*` views and execution rights on the public ORDS and APEX APIs. The application creates no tables.
+3. Select **Install Supporting Objects** or **Upgrade Supporting Objects**. This creates or replaces `REST_WORKSHOP_API`, `REST_WORKSHOP_IMPORT` and `REST_WORKSHOP_ACCESS`. The schema needs `CREATE PROCEDURE`, access to the `USER_ORDS_*` views and execution rights on the public ORDS and APEX APIs, including `ORDS_PAR` and `ORDS_SECURITY`. The [access features](docs/reference.md#access-management) were verified with ORDS 26.3.2. The application creates no tables.
 4. Sign in with an unlocked [APEX Accounts](https://docs.oracle.com/en/database/oracle/apex/26.2/apxdc/authenticating-access-apex-accounts.html) **developer** or **workspace administrator** account. In **Schema**, check the ORDS alias and catalog access settings.
 
 The [APEXlang ZIP](install/rest-workshop-10001.zip) is an alternative to the SQL export. It contains the same application and supporting objects. APEXlang import requires [ORDS 26.3 or later](https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/importing-export-files.html). Install one format.
@@ -38,6 +38,15 @@ The [APEXlang ZIP](install/rest-workshop-10001.zip) is an alternative to the SQL
 Enter path variables, query parameters, headers and a request body. Set an expected HTTP status or select a JSON value in the response and choose **Use as check**. For example, check `$.items[0].id` against `9007199254740993`. Compare the next response with the previous one, inspect headers or copy a cURL command.
 
 **Send** calls the live endpoint on the same origin. POST, PUT and DELETE require confirmation. An unpublished module supports preview only. The tester omits cookies and blocks redirects. A copied command masks custom header values and tokens but includes the URL, query and body. See [request limits and authentication](docs/developer-tools.md#test-a-published-endpoint).
+
+### Manage access
+
+| [PAR Links](docs/developer-tools.md#generate-and-revoke-par-links) | [OAuth Clients](docs/developer-tools.md#manage-oauth-20-clients) |
+| --- | --- |
+| [![Time-limited links for two protected GET handlers](docs/screenshots/par-links.jpg)](docs/screenshots/par-links.jpg) | [![Registering a client for a stock dashboard with one role and one privilege](docs/screenshots/oauth-clients.jpg)](docs/screenshots/oauth-clients.jpg) |
+| Choose **Generate PAR** from the Explorer or a saved handler, set a lifetime, copy the URL once and revoke it when access ends. | Register a service, web or public PKCE client. Edit redirect URIs, token lifetimes, roles and privileges. Issue or rotate a confidential client's secret. |
+
+Use HTTPS outside loopback. Treat a PAR URL like a password. It authorizes the handler, including other values of path parameters. Store new credentials securely before closing their dialog. Previously issued access tokens can keep working briefly after rotation.
 
 ### Read source and inspect JSON
 

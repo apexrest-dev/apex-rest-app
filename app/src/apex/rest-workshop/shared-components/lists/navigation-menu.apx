@@ -14,6 +14,8 @@ list navigation-menu (
                 union all select 'json',null,'JSON Tools',210,null,'fa-code',25 from dual
                 union all select 'privs',null,'Privileges',150,null,'fa-lock',30 from dual
                 union all select 'roles',null,'Roles',170,null,'fa-users',40 from dual
+                union all select 'pars',null,'PAR Links',220,null,'fa-link',42 from dual
+                union all select 'oauth',null,'OAuth Clients',230,null,'fa-key',44 from dual
                 union all select 'objects',null,'Enabled Objects',190,null,'fa-table',50 from dual
                 union all select 'export',null,'Export',108,null,'fa-download',60 from dual
                 union all select 'import',null,'Import',109,null,'fa-upload',70 from dual

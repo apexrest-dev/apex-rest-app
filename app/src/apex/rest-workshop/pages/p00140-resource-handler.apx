@@ -555,6 +555,38 @@ page 140 (
         }
     )
 
+    button create-par (
+        buttonName: CREATE_PAR
+        label: Generate PAR
+        layout {
+            sequence: 26
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-link
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 220
+                items: {
+                    P220_ID: &P140_ID.
+                }
+                clearCache: 220
+            }
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P140_ID
+        }
+    )
+
     button test-handler (
         buttonName: TEST_HANDLER
         label: Test Handler

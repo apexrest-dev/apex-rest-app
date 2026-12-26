@@ -15,7 +15,11 @@ OUT = ROOT / "install" / "rest-workshop-10001.zip"
 
 def installation_steps():
     scripts = sorted(SCRIPTS.glob("*.sql"))
-    assert [s.name for s in scripts] == ["0010__rest_workshop_api.sql", "0020__rest_workshop_import.sql"]
+    assert [s.name for s in scripts] == [
+        "0010__rest_workshop_api.sql",
+        "0020__rest_workshop_import.sql",
+        "0030__rest_workshop_access.sql",
+    ]
     for script in scripts:
         code = script.read_text(encoding="utf-8").strip()
         assert "```" not in code
@@ -29,9 +33,9 @@ def installation_steps():
   valid_units number;
 begin
   select count(*) into valid_units from user_objects
-   where object_name in ('REST_WORKSHOP_API','REST_WORKSHOP_IMPORT')
+   where object_name in ('REST_WORKSHOP_API','REST_WORKSHOP_IMPORT','REST_WORKSHOP_ACCESS')
      and object_type in ('PACKAGE','PACKAGE BODY') and status='VALID';
-  if valid_units <> 4 then
+  if valid_units <> 6 then
     raise_application_error(-20001,'REST Workshop package compilation failed. Inspect USER_ERRORS.');
   end if;
 end;

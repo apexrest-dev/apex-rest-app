@@ -42,6 +42,33 @@ Under **Response checks**, set any of the following.
 
 Select a value in the response editor and choose **Use as check** to prepare the next request. The check supports `$`, dot names, array indices and quoted keys such as `$["order-id"]`. Duplicate keys at the selected step are ambiguous and fail. Expressions and wildcards are unsupported. Matching ignores whitespace outside strings and preserves number spellings, escapes and key order.
 
+## Generate and revoke PAR links
+
+A pre-authenticated request (PAR) gives the holder of a URL access to an ORDS handler using its HTTP method. It can reach protected resources without the recipient signing in. Check the handler's source and choose the shortest useful lifetime, especially for methods that change data.
+
+1. Choose **Generate PAR** from **API Explorer** or a saved **Resource Handler**. You can also open **PAR Links** (page 220) and search by module, method or path. The module must be published in a REST-enabled base-path schema.
+2. Select a preset or enter a positive number of seconds. Check the HTTP method and path in the confirmation. The workshop uses [ORDS_PAR.DEFINE_FOR_HANDLER](https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/orddg/developing-REST-applications.html) and reads the remaining lifetime from ORDS.
+3. Copy the URL before closing the dialog. For a route such as `products/:sku`, substitute an actual SKU when making a request. **Changing a parameter does not narrow the permission.** Anyone with the URL can use other parameter values. Avoid placing these URLs in tickets, screenshots or logs. If a reverse proxy changes the gateway, verify the displayed address before sharing.
+4. Search the issued links by module, path or record ID. **Revoke** invalidates an active link. **Remove** clears an expired record. The countdown is an estimate based on the last server read. Select **Refresh** to pick up revocations or changes in another session.
+
+If the one-time value is lost, revoke that record and generate a new link. Remove dependent PARs before rebuilding a handler or deleting its parent module.
+
+## Manage OAuth 2.0 clients
+
+Open **OAuth Clients** (page 230) and choose **New client**. The first registration form opens automatically. Choose a unique name and support email.
+
+| Profile | Intended use | Authentication |
+| --- | --- | --- |
+| Client credentials | A service calling another service | Confidential client with a secret |
+| Authorization code | Web app with a server-side component | HTTPS redirect URI and a client secret |
+| Authorization code · Public (PKCE) | App unable to keep a secret | Redirect URI and PKCE. Secret issuance is unavailable |
+
+The workshop accepts HTTP callback URLs only for loopback development. **URLs and token lifetimes** holds optional support and origin settings and durations in seconds. Leave durations blank for ORDS defaults. Review both assignment lists. **Roles** grants roles directly to the client. **Privileges** configures privilege-backed scopes. Saving replaces the selected sets. Register a separate client to change grant type or authentication method.
+
+For a confidential client, save first and choose **Issue secret**. Copy the client ID, token endpoint and one-time secret to the consuming application's secure configuration. Use **Rotate secret** to replace existing secrets. [ORDS_SECURITY](https://docs.oracle.com/en/database/oracle/oracle-rest-data-services/26.3/orddg/ords_security-pl-sql-package-reference.html) also receives a request to revoke sessions. Previously issued tokens can remain usable briefly. Verify the replacement with the actual protected endpoint before relying on the change. **Delete client** removes the registration and assignments.
+
+The workshop displays each new PAR URL or secret in a one-time dialog. Neither value appears in the list or in workshop exports. The UI allows issuance over HTTPS or loopback. Explicitly copying a value places it on the device clipboard. Protect the clipboard and any downstream logs. On a connection failure, refresh before retrying. An interrupted rotation may already have taken effect.
+
 ## Edit SQL and PL/SQL
 
 The handler editor follows the selected source type. The template editor displays SQL for a query-based ETag. CodeMirror supports line numbers, matching brackets, folding, search, replacement, line navigation, wrapping and a larger view. **Show changes** compares the current buffer with the loaded version. **Plain text** switches back to the native APEX item. Press **Ctrl/⌘ F** to find and **Ctrl/⌘ S** to use the page's normal save action.
