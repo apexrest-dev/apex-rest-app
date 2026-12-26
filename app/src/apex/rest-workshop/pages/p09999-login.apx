@@ -103,7 +103,7 @@ page 9999 (
             templateOptions: #DEFAULT#
             icon: fa-user
             width: 40
-            valuePlaceholder: Username
+            valuePlaceholder: APEX developer username
         }
         validation {
             maxLength: 100

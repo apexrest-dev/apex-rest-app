@@ -26,6 +26,10 @@ page 100 (
             template: @/standard
             templateOptions: #DEFAULT#
         }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery: select 1 from user_ords_enabled_objects
+        }
         chart {
             type: donut
         }
@@ -231,6 +235,10 @@ page 100 (
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery: select 1 from user_ords_modules
         }
         chart {
             type: donut
@@ -494,6 +502,10 @@ page 100 (
             template: @/standard
             templateOptions: #DEFAULT#
         }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery: select 1 from user_ords_modules
+        }
         chart {
             type: donut
         }
@@ -693,6 +705,7 @@ page 100 (
             templateOptions: #DEFAULT#
         }
         behavior {
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {

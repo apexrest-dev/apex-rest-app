@@ -219,6 +219,7 @@ page 180 (
         }
         behavior {
             executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {
@@ -243,6 +244,9 @@ page 180 (
             buttonTemplate: @/text
             hot: true
             templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
         }
     )
 

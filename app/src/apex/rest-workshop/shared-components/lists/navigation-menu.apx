@@ -17,7 +17,8 @@ list navigation-menu (
                 union all select 'import',null,'Import',109,null,'fa-upload',70 from dual
                 union all select 'config',null,'Schema',105,null,'fa-database',80 from dual
             )
-            select level, apex_escape.html(label),
+            -- Universal Theme escapes tree labels when it renders the list.
+            select level, label,
                    apex_page.get_url(p_page=>page_no,p_clear_cache=>to_char(page_no),
                      p_items=>case when resource_id is not null then 'P'||page_no||'_ID' end,
                      p_values=>to_char(resource_id)),

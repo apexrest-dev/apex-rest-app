@@ -6,6 +6,9 @@ page 109 (
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
     }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
     security {
         authorizationScheme: @administration-rights
     }
@@ -122,6 +125,9 @@ page 109 (
                 t-Button--iconLeft
             ]
             icon: fa-upload
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
         }
     )
 

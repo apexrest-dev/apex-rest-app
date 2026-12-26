@@ -6,6 +6,51 @@ page 160 (
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
     }
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript-browser
+            // Narrow native shuttle lists can clip the end of a role or module name.
+            for (const id of ["P160_ROLES", "P160_MODULES"]) {
+                const shuttle = document.getElementById(id);
+                if (!shuttle) continue;
+                const [available, assigned] = shuttle.querySelectorAll("select");
+                if (!available || !assigned) continue;
+                const summary = document.createElement("div");
+                summary.className = "rw-shuttle-summary";
+                summary.setAttribute("aria-live", "polite");
+                shuttle.closest(".t-Form-itemWrapper").after(summary);
+                function describeSelection() {
+                    const labels = options => Array.from(options, option => option.text).join(", ");
+                    const pending = labels(available.selectedOptions);
+                    const current = labels(assigned.options);
+                    summary.textContent = [
+                        pending && "Highlighted — " + pending,
+                        current && "Assigned — " + current
+                    ].filter(Boolean).join(" · ");
+                }
+                // APEX handles change on the select itself. Listen before that
+                // handler stops the event from bubbling up to the shuttle.
+                available.addEventListener("input", describeSelection, true);
+                available.addEventListener("change", describeSelection, true);
+                new MutationObserver(describeSelection).observe(assigned, {childList: true});
+                describeSelection();
+            }
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .rw-shuttle-summary { display: none; }
+            @media (max-width: 700px) {
+                .rw-shuttle-summary:not(:empty) {
+                    display: block;
+                    margin-top: .5rem;
+                    overflow-wrap: anywhere;
+                    font-size: .875rem;
+                }
+            }
+            ```
+    }
     security {
         authorizationScheme: @administration-rights
     }
@@ -249,6 +294,7 @@ page 160 (
         }
         behavior {
             executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {
@@ -275,6 +321,7 @@ page 160 (
             templateOptions: #DEFAULT#
         }
         behavior {
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {

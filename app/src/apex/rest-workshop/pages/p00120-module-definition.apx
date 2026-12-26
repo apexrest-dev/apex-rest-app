@@ -453,6 +453,7 @@ page 120 (
         }
         behavior {
             executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {
@@ -507,6 +508,7 @@ page 120 (
         }
         behavior {
             executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {
@@ -539,6 +541,7 @@ page 120 (
             templateOptions: #DEFAULT#
         }
         behavior {
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {

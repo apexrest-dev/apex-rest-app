@@ -139,6 +139,7 @@ page 105 (
             templateOptions: #DEFAULT#
         }
         behavior {
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {

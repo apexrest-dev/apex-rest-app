@@ -23,6 +23,9 @@ page 108 (
             showSqlOptions();
             ```
     }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
     security {
         authorizationScheme: @administration-rights
     }
@@ -213,6 +216,9 @@ page 108 (
                 t-Button--iconLeft
             ]
             icon: fa-download
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
         }
     )
 

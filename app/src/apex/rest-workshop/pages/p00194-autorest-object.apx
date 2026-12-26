@@ -221,6 +221,7 @@ page 194 (
         }
         behavior {
             executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {
@@ -247,6 +248,7 @@ page 194 (
             templateOptions: #DEFAULT#
         }
         behavior {
+            warnOnUnsavedChanges: doNotCheck
             requiresConfirmation: true
         }
         confirmation {

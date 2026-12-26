@@ -19,6 +19,7 @@ The reference was the page, region, field and button metadata of application 485
 
 ## Boundaries
 
+- Sign in through Oracle APEX Accounts as an unlocked developer or administrator in the application workspace. Access requires all mapped schemas, including the parsing schema. End users and developers restricted to a subset of schemas are denied.
 - Each installation manages the parsing schema. There is no workspace-wide schema selector or privileged cross-schema proxy. Use separate installations with distinct IDs and aliases to manage more schemas on one instance.
 - Disabling REST access preserves the schema's definitions. The global deletion command from page 107 is intentionally absent.
 - The handler has an expandable monospace editor and a linked parameter form. Protected URI patterns use one line per entry. Inline help and the sample replace the old six-step tour. The application uses English labels.

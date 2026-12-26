@@ -33,7 +33,7 @@ prompt APPLICATION 10001 - REST Workshop
 -- Application Export:
 --   Application:     10001
 --   Name:            REST Workshop
---   Date and Time:   07:20 Saturday December 26, 2026
+--   Date and Time:   08:06 Saturday December 26, 2026
 --   Exported By:     APEXREST_262_TEST
 --   Flashback:       0
 --   Export Type:     Application Export
@@ -107,7 +107,7 @@ wwv_imp_workspace.create_flow(
 ,p_error_handling_function=>'rest_workshop_api.handle_error'
 ,p_modernization_available=>'Y'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
-,p_files_version=>2461401071251
+,p_files_version=>2461401075745
 ,p_print_server_type=>'NATIVE'
 ,p_file_storage=>'DB'
 ,p_is_pwa=>'Y'
@@ -299,7 +299,8 @@ wwv_flow_imp_shared.create_list(
 '    union all select ''import'',null,''Import'',109,null,''fa-upload'',70 from dual',
 '    union all select ''config'',null,''Schema'',105,null,''fa-database'',80 from dual',
 ')',
-'select level, apex_escape.html(label),',
+'-- Universal Theme escapes tree labels when it renders the list.',
+'select level, label,',
 '       apex_page.get_url(p_page=>page_no,p_clear_cache=>to_char(page_no),',
 '         p_items=>case when resource_id is not null then ''P''||page_no||''_ID'' end,',
 '         p_values=>to_char(resource_id)),',
@@ -820,7 +821,7 @@ wwv_flow_imp_shared.create_security_scheme(
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'plsql_function_body', wwv_flow_string.join(wwv_flow_t_varchar2(
     'declare',
-    '  l_admin number;',
+    '  l_allowed number;',
     'begin',
     '  if not apex_authentication.is_authenticated',
     '     or sys_context(''APEX$SESSION'',''WORKSPACE_ID'') is null',
@@ -828,13 +829,24 @@ wwv_flow_imp_shared.create_security_scheme(
     '     or sys_context(''APEX$SESSION'',''APP_USER'') <> :APP_USER then',
     '    return false;',
     '  end if;',
-    '  select count(*) into l_admin',
-    '    from apex_workspace_apex_users',
-    '   where workspace_id = to_number(sys_context(''APEX$SESSION'',''WORKSPACE_ID''))',
-    '     and user_name = :APP_USER and is_admin = ''Yes'' and account_locked = ''No'';',
-    '  return l_admin = 1 or apex_util.current_user_in_group(p_group_name => ''REST_WORKSHOP_ADMIN'');',
+    '',
+    '  -- The public view exposes the schema count, not the list. Only',
+    '  -- grant access when it covers all mappings including this owner.',
+    '  select count(*) into l_allowed',
+    '    from apex_applications a',
+    '    join apex_workspace_apex_users u on u.workspace_id = a.workspace_id',
+    '   where a.application_id = :APP_ID',
+    '     and a.workspace_id = to_number(sys_context(''APEX$SESSION'',''WORKSPACE_ID''))',
+    '     and u.user_name = :APP_USER',
+    '     and u.account_locked = ''No''',
+    '     and (u.is_application_developer = ''Yes'' or u.is_admin = ''Yes'')',
+    '     and u.available_schemas = (',
+    '       select count(*) from apex_workspace_schemas s',
+    '        where s.workspace_id = a.workspace_id',
+    '       having count(case when s.schema = a.owner then 1 end) = 1);',
+    '  return l_allowed = 1;',
     'end;')))).to_clob
-,p_error_message=>'REST Workshop requires workspace administration rights or the REST_WORKSHOP_ADMIN group.'
+,p_error_message=>'Sign in with a developer or administrator account that can access this workspace and parsing schema.'
 ,p_caching=>'NOCACHE'
 );
 end;
@@ -955,7 +967,7 @@ wwv_flow_imp_shared.create_theme(
 ,p_default_required_label=>1610598484065263269
 ,p_default_navbar_list_template=>2849019392706229583
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_theme_file_prefix(42),'#APEX_FILES#themes/theme_42/26.1/')
-,p_files_version=>2461401071251
+,p_files_version=>2461401075745
 ,p_icon_library=>'FONTAPEX'
 ,p_javascript_file_urls=>wwv_flow_string.join(wwv_flow_t_varchar2(
 '#APEX_FILES#libraries/apex/#MIN_DIRECTORY#widget.stickyWidget#MIN#.js?v=#APEX_VERSION#',
@@ -1068,6 +1080,8 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_item_display_point=>'ABOVE'
 ,p_location=>null
 ,p_plug_source_type=>'NATIVE_JET_CHART'
+,p_plug_display_condition_type=>'EXISTS'
+,p_plug_display_when_condition=>'select 1 from user_ords_enabled_objects'
 );
 wwv_flow_imp_page.create_jet_chart(
  p_id=>wwv_flow_imp.id(23692668785733085)
@@ -1269,6 +1283,8 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_item_display_point=>'ABOVE'
 ,p_location=>null
 ,p_plug_source_type=>'NATIVE_JET_CHART'
+,p_plug_display_condition_type=>'EXISTS'
+,p_plug_display_when_condition=>'select 1 from user_ords_modules'
 );
 wwv_flow_imp_page.create_jet_chart(
  p_id=>wwv_flow_imp.id(23692076966733085)
@@ -1391,8 +1407,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_prn_body_font_family=>'Helvetica'
 ,p_prn_body_font_weight=>'normal'
 ,p_prn_body_font_size=>'10'
+,p_prn_border_width=>.5
 ,p_prn_page_header_alignment=>'CENTER'
 ,p_prn_page_footer_alignment=>'CENTER'
+,p_prn_border_color=>'#666666'
 ,p_ai_enabled=>false
 );
 wwv_flow_imp_page.create_worksheet(
@@ -1499,6 +1517,8 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_item_display_point=>'ABOVE'
 ,p_location=>null
 ,p_plug_source_type=>'NATIVE_JET_CHART'
+,p_plug_display_condition_type=>'EXISTS'
+,p_plug_display_when_condition=>'select 1 from user_ords_modules'
 );
 wwv_flow_imp_page.create_jet_chart(
  p_id=>wwv_flow_imp.id(23692325555733085)
@@ -1634,7 +1654,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_template_id=>4073839297780169708
 ,p_button_image_alt=>'Install Sample'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Create the unpublished workshop.sample module? Existing definitions are never overwritten.'
 ,p_confirm_style=>'warning'
 ,p_button_condition=>'select 1 from user_ords_modules where name=''workshop.sample'' or uri_prefix=''/workshop-sample/'''
@@ -1642,7 +1661,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23731164286830666)
+ p_id=>wwv_flow_imp.id(23757512020065216)
 ,p_branch_name=>'install-sample-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P100_SAMPLE_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -1785,7 +1804,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Apply Schema Settings'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Apply the access policy and URL alias to the entire parsing schema? Existing endpoint URLs or access can change.'
 ,p_confirm_style=>'warning'
 ,p_grid_new_row=>'Y'
@@ -1807,7 +1825,7 @@ wwv_flow_imp_page.create_page_button(
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23727701690795808)
+ p_id=>wwv_flow_imp.id(23757750656065216)
 ,p_branch_name=>'apply-schema-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:100:&SESSION.::&DEBUG.:100&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -1930,6 +1948,7 @@ wwv_flow_imp_page.create_page(
 ,p_alias=>'EXPORT-RESTFUL-SERVICES'
 ,p_step_title=>'Export RESTful Services'
 ,p_reload_on_submit=>'A'
+,p_warn_on_unsaved_changes=>'N'
 ,p_autocomplete_on_off=>'OFF'
 ,p_javascript_code_onload=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'function showSqlOptions() {',
@@ -2006,7 +2025,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Download'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_icon_css_classes=>'fa-download'
 ,p_grid_new_row=>'Y'
 );
@@ -2132,6 +2150,7 @@ wwv_flow_imp_page.create_page(
 ,p_alias=>'IMPORT-RESTFUL-SERVICES'
 ,p_step_title=>'Import RESTful Services'
 ,p_allow_duplicate_submissions=>'N'
+,p_warn_on_unsaved_changes=>'N'
 ,p_autocomplete_on_off=>'OFF'
 ,p_step_template=>4073832297226169690
 ,p_page_template_options=>'#DEFAULT#'
@@ -2196,12 +2215,11 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Import Module'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_icon_css_classes=>'fa-upload'
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23728029907795808)
+ p_id=>wwv_flow_imp.id(23758093448065217)
 ,p_branch_name=>'import-module-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P109_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -2575,8 +2593,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_prn_body_font_family=>'Helvetica'
 ,p_prn_body_font_weight=>'normal'
 ,p_prn_body_font_size=>'10'
+,p_prn_border_width=>.5
 ,p_prn_page_header_alignment=>'CENTER'
 ,p_prn_page_footer_alignment=>'CENTER'
+,p_prn_border_color=>'#666666'
 ,p_ai_enabled=>false
 );
 wwv_flow_imp_page.create_worksheet(
@@ -2707,7 +2727,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'NEXT'
 ,p_button_execute_validations=>'N'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Delete this module, all templates, handlers and parameters? Export a backup first.'
 ,p_confirm_style=>'danger'
 ,p_button_condition=>'P120_ID'
@@ -2745,7 +2764,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Reset Sample'
 ,p_button_position=>'NEXT'
 ,p_button_execute_validations=>'N'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Replace all templates, handlers and parameters in the unpublished workshop.sample module with the original greeting?'
 ,p_confirm_style=>'danger'
 ,p_button_condition=>wwv_flow_string.join(wwv_flow_t_varchar2(
@@ -2769,13 +2787,12 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Save Module'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Save this module with the selected publication status? Published routes become available under the configured access policy.'
 ,p_confirm_style=>'warning'
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23731688202830686)
+ p_id=>wwv_flow_imp.id(23758314799065219)
 ,p_branch_name=>'Open reset sample'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P120_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -2784,7 +2801,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>30
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23731773365830686)
+ p_id=>wwv_flow_imp.id(23758481966065219)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P120_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -2793,7 +2810,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23731888125830686)
+ p_id=>wwv_flow_imp.id(23758534264065219)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:110:&SESSION.::&DEBUG.:110&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -3133,8 +3150,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_prn_body_font_family=>'Helvetica'
 ,p_prn_body_font_weight=>'normal'
 ,p_prn_body_font_size=>'10'
+,p_prn_border_width=>.5
 ,p_prn_page_header_alignment=>'CENTER'
 ,p_prn_page_footer_alignment=>'CENTER'
+,p_prn_border_color=>'#666666'
 ,p_ai_enabled=>false
 );
 wwv_flow_imp_page.create_worksheet(
@@ -3290,7 +3309,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'NEXT'
 ,p_button_execute_validations=>'N'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Delete this template, its handlers and their parameters?'
 ,p_confirm_style=>'danger'
 ,p_button_condition=>'P130_ID'
@@ -3310,11 +3328,10 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Save Template'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23728934325795825)
+ p_id=>wwv_flow_imp.id(23758745019065219)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:130:&SESSION.::&DEBUG.:130:P130_ID:&P130_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -3323,7 +3340,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23729087714795825)
+ p_id=>wwv_flow_imp.id(23758874941065219)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:120:&SESSION.::&DEBUG.:120:P120_ID:&P130_MODULE.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -3568,18 +3585,28 @@ wwv_flow_imp_page.create_page(
 '        source.focus({preventScroll: true});',
 '        expand.scrollIntoView({block: "nearest"});',
 '    });',
+'    const field = source.closest(".t-Form-fieldContainer");',
+'    if (field) field.before(expand.parentElement);',
 '    expand.hidden = false;',
 '}'))
 ,p_inline_css=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'#P140_SOURCE_CONTAINER .apex-item-group--textarea {',
+'    flex: 1 1 100%;',
+'    min-width: 0;',
+'}',
 '#P140_SOURCE {',
+'    width: 100%;',
+'    box-sizing: border-box;',
+'    resize: vertical !important;',
 '    font: 0.9375rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;',
 '    tab-size: 4;',
-'    min-height: 18rem;',
+'    height: clamp(16rem, 42vh, 30rem);',
+'    min-height: 12rem;',
 '    white-space: pre;',
 '    overflow: auto;',
 '}',
-'#P140_SOURCE.rw-expanded { height: 72vh; }',
-'.rw-editor-bar { display: flex; align-items: center; gap: 1rem; margin-block: .5rem; }'))
+'#P140_SOURCE.rw-expanded { height: max(32rem, 72vh); }',
+'.rw-editor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: .5rem; }'))
 ,p_step_template=>4073832297226169690
 ,p_page_template_options=>'#DEFAULT#'
 ,p_required_role=>wwv_flow_imp.id(23684501103733028)
@@ -3652,8 +3679,10 @@ wwv_flow_imp_page.create_page_plug(
 ,p_prn_body_font_family=>'Helvetica'
 ,p_prn_body_font_weight=>'normal'
 ,p_prn_body_font_size=>'10'
+,p_prn_border_width=>.5
 ,p_prn_page_header_alignment=>'CENTER'
 ,p_prn_page_footer_alignment=>'CENTER'
+,p_prn_border_color=>'#666666'
 ,p_ai_enabled=>false
 );
 wwv_flow_imp_page.create_worksheet(
@@ -3814,7 +3843,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'NEXT'
 ,p_button_execute_validations=>'N'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Delete the handler and all its parameters?'
 ,p_confirm_style=>'danger'
 ,p_button_condition=>'P140_ID'
@@ -3834,11 +3862,10 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Save Handler'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23732033393830688)
+ p_id=>wwv_flow_imp.id(23759033503065236)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:140:&SESSION.::&DEBUG.:140:P140_ID:&P140_ID.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -3847,7 +3874,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23732193796830688)
+ p_id=>wwv_flow_imp.id(23759186511065236)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:130:&SESSION.::&DEBUG.:130:P130_ID:&P140_TEMPLATE.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -3996,7 +4023,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_prompt=>'Handler source'
 ,p_source_type=>'ALWAYS_NULL'
 ,p_display_as=>'NATIVE_TEXTAREA'
-,p_cHeight=>22
+,p_cHeight=>14
 ,p_tag_attributes=>'spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off"'
 ,p_label_alignment=>'RIGHT-CENTER'
 ,p_field_alignment=>'LEFT-CENTER'
@@ -4184,7 +4211,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'NEXT'
 ,p_button_execute_validations=>'N'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Delete this parameter? This cannot be undone.'
 ,p_confirm_style=>'danger'
 ,p_button_condition=>'P145_ID'
@@ -4204,11 +4230,10 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Save Parameter'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23729546128795841)
+ p_id=>wwv_flow_imp.id(23759301576065236)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:140:&SESSION.::&DEBUG.:140:P140_ID:&P145_HANDLER.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -4217,7 +4242,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23729604368795841)
+ p_id=>wwv_flow_imp.id(23759477950065236)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:140:&SESSION.::&DEBUG.:140:P140_ID:&P145_HANDLER.&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -4652,6 +4677,43 @@ wwv_flow_imp_page.create_page(
 ,p_step_title=>'Privilege Definition'
 ,p_allow_duplicate_submissions=>'N'
 ,p_autocomplete_on_off=>'OFF'
+,p_javascript_code_onload=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'// Narrow native shuttle lists can clip the end of a role or module name.',
+'for (const id of ["P160_ROLES", "P160_MODULES"]) {',
+'    const shuttle = document.getElementById(id);',
+'    if (!shuttle) continue;',
+'    const [available, assigned] = shuttle.querySelectorAll("select");',
+'    if (!available || !assigned) continue;',
+'    const summary = document.createElement("div");',
+'    summary.className = "rw-shuttle-summary";',
+'    summary.setAttribute("aria-live", "polite");',
+'    shuttle.closest(".t-Form-itemWrapper").after(summary);',
+'    function describeSelection() {',
+'        const labels = options => Array.from(options, option => option.text).join(", ");',
+'        const pending = labels(available.selectedOptions);',
+'        const current = labels(assigned.options);',
+'        summary.textContent = [',
+unistr('            pending && "Highlighted \2014 " + pending,'),
+unistr('            current && "Assigned \2014 " + current'),
+unistr('        ].filter(Boolean).join(" \00B7 ");'),
+'    }',
+'    // APEX handles change on the select itself. Listen before that',
+'    // handler stops the event from bubbling up to the shuttle.',
+'    available.addEventListener("input", describeSelection, true);',
+'    available.addEventListener("change", describeSelection, true);',
+'    new MutationObserver(describeSelection).observe(assigned, {childList: true});',
+'    describeSelection();',
+'}'))
+,p_inline_css=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'.rw-shuttle-summary { display: none; }',
+'@media (max-width: 700px) {',
+'    .rw-shuttle-summary:not(:empty) {',
+'        display: block;',
+'        margin-top: .5rem;',
+'        overflow-wrap: anywhere;',
+'        font-size: .875rem;',
+'    }',
+'}'))
 ,p_step_template=>4073832297226169690
 ,p_page_template_options=>'#DEFAULT#'
 ,p_required_role=>wwv_flow_imp.id(23684501103733028)
@@ -4727,7 +4789,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'NEXT'
 ,p_button_execute_validations=>'N'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Delete this privilege? Mapped resources can become public.'
 ,p_confirm_style=>'danger'
 ,p_button_condition=>'P160_ID'
@@ -4747,13 +4808,12 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Save Privilege'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Apply this privilege and replace its role and resource assignments? Removed mappings can expose endpoints.'
 ,p_confirm_style=>'warning'
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23729934348795841)
+ p_id=>wwv_flow_imp.id(23759775662065237)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:150:&SESSION.::&DEBUG.:150&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -4762,7 +4822,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23730028418795841)
+ p_id=>wwv_flow_imp.id(23759883226065237)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:150:&SESSION.::&DEBUG.:150&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -5299,7 +5359,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Delete'
 ,p_button_position=>'NEXT'
 ,p_button_execute_validations=>'N'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Delete this role? This cannot be undone.'
 ,p_confirm_style=>'danger'
 ,p_button_condition=>'P180_ID'
@@ -5319,11 +5378,10 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Save Role'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23730373576795849)
+ p_id=>wwv_flow_imp.id(23760186574065238)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:170:&SESSION.::&DEBUG.:170&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -5332,7 +5390,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23730486494795849)
+ p_id=>wwv_flow_imp.id(23760261092065238)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:170:&SESSION.::&DEBUG.:170&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -5694,7 +5752,6 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Remove AutoREST'
 ,p_button_position=>'NEXT'
 ,p_button_execute_validations=>'N'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Remove the AutoREST mapping? The underlying database object is retained.'
 ,p_confirm_style=>'danger'
 ,p_button_condition=>'P194_ID'
@@ -5714,13 +5771,12 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_is_hot=>'Y'
 ,p_button_image_alt=>'Enable or Update'
 ,p_button_position=>'NEXT'
-,p_warn_on_unsaved_changes=>null
 ,p_confirm_message=>'Expose this database object with the selected authentication policy? Public access permits anonymous requests.'
 ,p_confirm_style=>'warning'
 ,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23732588260830689)
+ p_id=>wwv_flow_imp.id(23760545996065239)
 ,p_branch_name=>'save-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:190:&SESSION.::&DEBUG.:190&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -5729,7 +5785,7 @@ wwv_flow_imp_page.create_page_branch(
 ,p_branch_sequence=>10
 );
 wwv_flow_imp_page.create_page_branch(
- p_id=>wwv_flow_imp.id(23732611811830689)
+ p_id=>wwv_flow_imp.id(23760689336065239)
 ,p_branch_name=>'remove-definition-redirect'
 ,p_branch_action=>'f?p=&APP_ID.:190:&SESSION.::&DEBUG.:190&success_msg=#SUCCESS_MSG#'
 ,p_branch_point=>'AFTER_PROCESSING'
@@ -6023,7 +6079,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_imp.id(23718616496733147)
 ,p_prompt=>'Username'
-,p_placeholder=>'Username'
+,p_placeholder=>'APEX developer username'
 ,p_source_type=>'ALWAYS_NULL'
 ,p_display_as=>'NATIVE_TEXT_FIELD'
 ,p_cSize=>40

@@ -5,7 +5,7 @@ authorization administration-rights (
         plsqlFunctionBody:
             ```plsql
             declare
-              l_admin number;
+              l_allowed number;
             begin
               if not apex_authentication.is_authenticated
                  or sys_context('APEX$SESSION','WORKSPACE_ID') is null
@@ -13,16 +13,27 @@ authorization administration-rights (
                  or sys_context('APEX$SESSION','APP_USER') <> :APP_USER then
                 return false;
               end if;
-              select count(*) into l_admin
-                from apex_workspace_apex_users
-               where workspace_id = to_number(sys_context('APEX$SESSION','WORKSPACE_ID'))
-                 and user_name = :APP_USER and is_admin = 'Yes' and account_locked = 'No';
-              return l_admin = 1 or apex_util.current_user_in_group(p_group_name => 'REST_WORKSHOP_ADMIN');
+
+              -- The public view exposes the schema count, not the list. Only
+              -- grant access when it covers all mappings including this owner.
+              select count(*) into l_allowed
+                from apex_applications a
+                join apex_workspace_apex_users u on u.workspace_id = a.workspace_id
+               where a.application_id = :APP_ID
+                 and a.workspace_id = to_number(sys_context('APEX$SESSION','WORKSPACE_ID'))
+                 and u.user_name = :APP_USER
+                 and u.account_locked = 'No'
+                 and (u.is_application_developer = 'Yes' or u.is_admin = 'Yes')
+                 and u.available_schemas = (
+                   select count(*) from apex_workspace_schemas s
+                    where s.workspace_id = a.workspace_id
+                   having count(case when s.schema = a.owner then 1 end) = 1);
+              return l_allowed = 1;
             end;
             ```
     }
     error {
-        errorMessage: REST Workshop requires workspace administration rights or the REST_WORKSHOP_ADMIN group.
+        errorMessage: Sign in with a developer or administrator account that can access this workspace and parsing schema.
     }
     advanced {
         evaluationType: always

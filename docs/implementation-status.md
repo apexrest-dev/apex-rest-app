@@ -11,9 +11,9 @@ The application contains 17 pages including global and login, 47 regions, 76 ite
 | Check | Result |
 | --- | --- |
 | APEXlang | SQLcl accepted the source directory and ZIP. Compiler errors and warnings were zero. |
-| Server | Full import succeeded. The five updated pages were subsequently read back after Oracle rewrote their APEXlang representation. Embedded code and branch destinations matched. Both package specifications and bodies were VALID. A final APEXREST comparison reported zero local or server changes and no conflicts against the import checkpoint. |
-| Access | A workspace administrator passed the scheme. An independent APEX session for a synthetic user without membership was denied. Session state protection was enabled. Idle and maximum lifetimes were 1,800 and 28,800 seconds. |
-| SQL and PL/SQL | 55 parse checks passed. The check covers page queries, LOVs, process blocks, navigation, authorization and supporting-object detection. |
+| Server | Full import succeeded. Both package specifications and bodies were VALID. A final APEXREST comparison reported zero local or server changes and no conflicts against the import checkpoint. |
+| Access | A workspace administrator and an unlocked non-admin developer passed the scheme. An independent APEX session for a synthetic user without workspace membership was denied. Session state protection was enabled. Idle and maximum lifetimes were 1,800 and 28,800 seconds. |
+| SQL and PL/SQL | 58 parse checks passed. The check covers page queries, LOVs, process blocks, navigation, authorization and supporting-object detection. |
 | APEX session | Executed installed processes using APEX_EXEC for module, template, handler, parameter, role, privilege and sample maintenance. Re-read a 43,029-character handler. Fetched 13 card/report queries and the menu with all three service levels present. |
 | ORDS | 17 assertions passed, covering child preservation, stale edits, duplicate definitions, roles, privilege patterns, CORS, SQL and JSON round trips and rollback. A separate disposable view verified AutoREST registration, alias change and removal. The view and test definitions were removed. |
 | HTTP | The local entry point redirected to the APEX login form and returned HTTP 200 with a fresh cookie jar. APEX static assets were reachable. |
@@ -22,7 +22,13 @@ The application contains 17 pages including global and login, 47 regions, 76 ite
 
 CodeScan is advisory and separate from the compiler. Page 108 permits repeated downloads without resubmitting a mutation. Write pages disable duplicate submissions. The SQLcl advisory list also contains PL/SQL style and SQL suggestions. Authentication, checksums and substitution defaults have known scanner limitations. Runtime access and session settings were checked independently.
 
-The checks do not establish authenticated browser behavior, an authenticated HTTP call with the assigned role, the App Builder installation wizard on a second workspace, or compatibility with other ORDS export variants. See [next actions](next-actions.md).
+## Browser verification
+
+On the local test installation, a temporary end user was denied access and a non-admin workspace developer could sign in and sign out. The developer opened all 15 functional pages. The sample, navigation tree, report search, repeated saves, duplicate method prevention, ETag validation, parameter validation and role deletion checks were exercised. Testing included a 43,239-character multiline handler, Unicode text, the expanded editor, keyboard navigation and a narrow viewport.
+
+The browser exported an unpublished module to SQL and JSON, rejected a duplicate, and imported renamed copies in both formats. The definitions and parameters matched on readback. The privilege editor showed the highlighted and assigned roles and modules on a narrow screen. The test definitions, sessions and accounts were removed.
+
+Schema and AutoREST browser checks covered their forms without changing access. Publishing with CORS was not exercised in the browser. For other outstanding checks, see [next actions](next-actions.md).
 
 ## Repeat checks
 
@@ -35,7 +41,7 @@ printf '@tests/session.sql\nexit\n' | sql -S -L -name apexrest-262-test
 printf '@tests/ords.sql\nexit\n' | sql -S -L -name apexrest-262-test
 ```
 
-The session check uses a local administrator session to run installed APEX processes. Check both the diagnostic output and SQLcl exit status. The write checks rely on ORDS participating in the caller's transaction. Run them only in a test schema.
+When a non-admin developer with full schema access is present, also run `@tests/developer.sql` in a fresh session. The session check uses a local administrator session to run installed APEX processes. Check both the diagnostic output and SQLcl exit status. The write checks rely on ORDS participating in the caller's transaction. Run them only in a test schema.
 
 ## Refresh deliverables
 

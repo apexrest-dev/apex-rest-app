@@ -18,7 +18,12 @@ pages = {int(p.name[1:6]): p.read_text() for p in (src / "pages").glob("*.apx")}
 assert set(pages) == expected
 assert "scheme: @administration-rights" in (src / "application.apx").read_text()
 assert "scheme: @oracle-apex-accounts" in (src / "application.apx").read_text()
-assert "REST_WORKSHOP_ADMIN" in (src / "shared-components/authorizations.apx").read_text()
+auth = (src / "shared-components/authorizations.apx").read_text()
+for rule in ("apex_authentication.is_authenticated", "u.workspace_id = a.workspace_id",
+             "u.user_name = :APP_USER", "u.account_locked = 'No'", "u.is_application_developer = 'Yes'",
+             "u.is_admin = 'Yes'", "u.available_schemas", "evaluationType: always"):
+    assert rule in auth, rule
+assert "current_user_in_group" not in auth
 assert "authentication: public" in pages[9999]
 mappings = []
 counts = Counter()
@@ -31,6 +36,10 @@ for number, page in pages.items():
     buttons = re.findall(r"^    button ([\w-]+) \(", page, re.M)
     for button in re.findall(r"whenButtonPressed: @([\w-]+)", page):
         assert button in buttons, (number, button)
+        block = page.split(f"    button {button} (", 1)[1].split("\n    )", 1)[0]
+        # An unsaved-change prompt after a successful submit can interrupt
+        # the redirect and leave the browser holding a spent submission ID.
+        assert "warnOnUnsavedChanges: doNotCheck" in block, (number, button)
     for name in re.findall(r"^ +page: (\d+)$", page, re.M):
         assert int(name) in pages, (number, name)
     for key in re.findall(r"^ +(P\d+_\w+): ", page, re.M):
@@ -66,7 +75,8 @@ with ZipFile(install / "rest-workshop-10001.zip") as archive:
 sql = (install / "f10001.sql").read_text()
 for expected_sql in ("p_default_application_id=>10001", "p_release=>'26.2.", "p_data_type=>'CLOB'",
                      "p_page_protection_enabled_y_n=>'Y'", "p_scheme_type=>'NATIVE_APEX_ACCOUNTS'",
-                     "p_button_name=>'RESET_SAMPLE'", "rest_workshop_import.read_sql"):
+                     "p_button_name=>'RESET_SAMPLE'", "rest_workshop_import.read_sql",
+                     "u.is_application_developer = ''Yes''", "u.available_schemas", "APEX developer username"):
     assert expected_sql in sql, expected_sql
 # SQLcl splits each script across indexed fragments and interleaves line-feed
 # expressions. Compare the decoded text, name and order to the APEXlang ZIP.
