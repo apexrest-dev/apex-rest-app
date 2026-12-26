@@ -1,46 +1,98 @@
+<img src="app/src/apex/rest-workshop/shared-components/static-files/brand/apexrest-logo.svg" alt="APEXREST" width="184">
+
 # REST Workshop for Oracle APEX
 
-Manage Oracle REST Data Services (ORDS) in a standalone APEX application. Open a module, follow its URI templates to an HTTP handler, edit the source and bind parameters, then review its privileges before publishing.
+Manage Oracle REST Data Services (ORDS) in your APEX workspace. Find a route, edit its SQL or PL/SQL, inspect the request and check the JSON response in one application.
 
-**Application 10001** · **Alias REST-WORKSHOP** · **Home page 100** · **APEX 26.2**
+Oracle [removed the RESTful Services editor from SQL Workshop in APEX 26.2](https://docs.oracle.com/en/database/oracle/apex/26.2/htmrn/desupported-features.html). REST Workshop brings that workflow back as a standalone, open-source APEX application. It works with the ORDS definitions already in your parsing schema.
 
-[Install the SQL export](install/f10001.sql) · [APEXlang ZIP](install/rest-workshop-10001.zip) · [Feature map](docs/reference.md) · [Verification](docs/implementation-status.md)
+**Application 10001** · **APEX 26.2** · **REST-WORKSHOP** · **Home 200** · [Apache-2.0](LICENSE)
+
+[Download SQL](https://github.com/apexrest-dev/apex-rest-app/raw/refs/heads/main/install/f10001.sql) · [Download APEXlang ZIP](https://github.com/apexrest-dev/apex-rest-app/raw/refs/heads/main/install/rest-workshop-10001.zip) · [Install](#install) · [Developer guide](docs/developer-tools.md) · [Feature map](docs/reference.md)
+
+![API Explorer home with the current schema, an unpublished GET example and shortcuts to modules, JSON Tools and Overview](docs/screenshots/home-grid.jpg)
 
 ## Install
 
-1. Choose a development or test workspace and the parsing schema that owns your ORDS definitions. Check that ID **10001**, the alias and the two package names are available, or back up your existing REST Workshop installation before upgrading.
-2. In App Builder, select **Import** and upload [f10001.sql](install/f10001.sql) as an application. Select the intended parsing schema and use ID **10001**. The SQL export includes defaults from the test installation. Review the destination in the wizard.
-3. Choose **Install Supporting Objects** or **Upgrade Supporting Objects**. This creates or replaces `REST_WORKSHOP_API` and `REST_WORKSHOP_IMPORT` in the parsing schema. No application tables are required. The schema needs `CREATE PROCEDURE`, access to the `USER_ORDS_*` views, and execution rights on the public ORDS and APEX APIs.
-4. Sign in with an **APEX Developer** or **Workspace Administrator** account in that workspace using its [Oracle APEX Accounts](https://docs.oracle.com/en/database/oracle/apex/26.2/apxdc/authenticating-access-apex-accounts.html) credentials. The account must be unlocked. Use a single-schema workspace or a developer with access to all schemas mapped to the workspace. The APEX view exposes the number of available schemas, so the app denies access when the mapping is ambiguous. No application group is needed. End users cannot administer REST services. Keep the application on a protected network. A developer can define code that later runs with the schema's privileges.
-5. In **Schema**, check the ORDS alias and the catalog access policy. Register the schema only if needed. Review endpoint privileges separately.
+1. Choose a development or test workspace and the parsing schema that owns your ORDS definitions. Check that ID **10001**, alias **REST-WORKSHOP** and the package names below are available. Back up an existing installation before upgrading.
+2. In **App Builder → Import**, upload [f10001.sql](install/f10001.sql) as an application. Review the target workspace and parsing schema in the wizard. Keep application ID **10001**.
+3. Select **Install Supporting Objects** or **Upgrade Supporting Objects**. This creates or replaces `REST_WORKSHOP_API` and `REST_WORKSHOP_IMPORT`. The schema needs `CREATE PROCEDURE`, access to the `USER_ORDS_*` views and execution rights on the public ORDS and APEX APIs. The application creates no tables.
+4. Sign in with an unlocked [APEX Accounts](https://docs.oracle.com/en/database/oracle/apex/26.2/apxdc/authenticating-access-apex-accounts.html) **developer** or **workspace administrator** account. In **Schema**, check the ORDS alias and catalog access settings.
 
-The alternative [APEXlang archive](install/rest-workshop-10001.zip) includes the same pages and supporting objects. Oracle documents the [App Builder prerequisites](https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/importing-export-files.html), including ORDS 26.3 or later for APEXlang import. Use one format per installation.
+The [APEXlang ZIP](install/rest-workshop-10001.zip) is an alternative to the SQL export. It contains the same application and supporting objects. APEXlang import requires [ORDS 26.3 or later](https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/importing-export-files.html). Install one format.
 
-## First service
+> [!IMPORTANT]
+> Keep the workshop on a protected network. A developer can define code that runs with the parsing schema's privileges. Access requires all schemas mapped to this workspace because the public APEX view exposes only the number available to an account. A single-schema workspace is the simplest arrangement. End users cannot administer services.
 
-1. Select **Install Sample** on Overview. The app creates an unpublished module named `workshop.sample` with the template `greeting/:name`.
-2. Expand **Modules → workshop.sample → greeting/:name → GET**. Inspect the query and return to the module.
-3. Create a role and a privilege. Select the role and module in their respective shuttles. A URI pattern can protect additional resources.
-4. Check the module base path and access rules. When ready, switch publication to **Published** and save. **Open API documentation** opens the ORDS catalog for the module. Catalog access may require separate authentication.
+## Try a service
 
-A module update can recreate child definitions through ORDS. Export a backup first and reload other open editors after changes. Source and comments may contain sensitive data. Protect downloads accordingly.
+1. On a new installation with no endpoints, choose **Install Sample** in **API Explorer**. You can also find it on **Overview**. Confirm to create the unpublished module `workshop.sample`.
+2. Choose **Explore APIs**. Select `GET /workshop-sample/greeting/:name` and enter a name to preview the encoded URL. Review the query under **Source** and the bindings under **Details**.
+3. Open **Edit handler** to change the source. Save, then use **Test Handler** to reopen the saved definition. The APEXREST logo returns to all endpoints.
+4. Before publishing, review the base path, CORS origins and endpoint privileges. Create a role and assign it to a privilege covering your module or URI pattern. Catalog authentication alone does not protect an endpoint.
 
-## Transfer existing services
+![Request view for the unpublished greeting handler, including path variables, headers, authentication and response checks](docs/screenshots/explorer-request.jpg)
 
-- **Export** downloads a module or schema as an ORDS SQL script. You can include privileges and schema settings. OAuth client export is disabled.
-- For an in-app round trip, select one module, then use JSON or an ORDS SQL export **without privileges or schema settings**. Upload one UTF-8 file of up to 10 MiB on **Import**. The name and base path must be unused.
-- Imports are unpublished. Review handler source, restore any required privileges and check CORS settings before publishing. The importer accepts a restricted set of literal ORDS calls. It never evaluates uploaded SQL. See [supported syntax and differences from APEX 26.1](docs/reference.md).
+### Test a published endpoint
 
-## Development
+Enter path variables, query parameters, headers and a request body. Set an expected HTTP status or select a JSON value in the response and choose **Use as check**. For example, check `$.items[0].id` against `9007199254740993`. Compare the next response with the previous one, inspect headers or copy a cURL command.
 
-The source project is under [app/](app/). APEXlang lives in [src/apex/rest-workshop](app/src/apex/rest-workshop/), with PL/SQL in [src/database/packages](app/src/database/packages/). Use Python 3 and SQLcl `26.3.0.260.1620`. From the repository root, build before validating or shipping.
+**Send** calls the live endpoint on the same origin. POST, PUT and DELETE require confirmation. An unpublished module supports preview only. The tester omits cookies and blocks redirects. A copied command masks custom header values and tokens but includes the URL, query and body. See [request limits and authentication](docs/developer-tools.md#test-a-published-endpoint).
+
+### Read source and inspect JSON
+
+| Saved handler source | JSON Tools |
+| --- | --- |
+| [![Highlighted SQL for the sample GET handler](docs/screenshots/explorer-source.jpg)](docs/screenshots/explorer-source.jpg) | [![Formatted JSON with Ukrainian text and large integer identifiers](docs/screenshots/json-tools.jpg)](docs/screenshots/json-tools.jpg) |
+| Use the embedded editor for SQL, PL/SQL and JavaScript. Insert snippets, navigate binds, review changes and save with **Ctrl/⌘ S**. | Open UTF-8 files, validate, format, minify and compare documents in the browser. Copy paths and values without rounding large Oracle numbers. |
+
+### Workspace and mobile views
+
+Sign in with your workspace credentials. **Grid** switches between plain paper and a light notebook background without losing edits. The choice stays in this browser. The desktop layout puts the endpoint list next to the request. Narrow screens stack them.
+
+<p>
+  <a href="docs/screenshots/login-grid.jpg"><img src="docs/screenshots/login-grid.jpg" height="320" alt="APEXREST sign-in page for a workspace developer"></a>
+  <a href="docs/screenshots/home-mobile.jpg"><img src="docs/screenshots/home-mobile.jpg" height="320" alt="Mobile API Explorer home with Create Module, Import and Install Sample"></a>
+</p>
+
+All screenshots were captured in a running local APEX 26.2 application with a temporary developer and sample data.
+
+## Manage and move definitions
+
+- **Modules** opens the module → URI template → handler → parameter tree. Manage publication, pagination, ETags, MIME types and CORS. Use **Open API documentation** for the ORDS catalog.
+- **Privileges**, **Roles** and **Enabled Objects** manage module assignments, URI patterns and AutoREST mappings. **Overview** includes a searchable route report and direct links to each section.
+- **Export** downloads ORDS SQL for one module or the schema. SQL can include privileges and schema settings. OAuth client export is disabled.
+- **Import** accepts one UTF-8 module file up to 10 MiB. Use Workshop JSON or a single-module ORDS SQL export without privileges or schema settings. Choose an unused name and base path. The importer reads a [restricted set of literal calls](docs/reference.md#boundaries) and leaves imports unpublished.
+
+Back up definitions before editing. ORDS can recreate child definitions during a module change. Reload other open editors afterwards. Protect downloaded code and payloads.
+
+## Develop and verify
+
+The [APEXlang project](app/src/apex/rest-workshop/), [PL/SQL packages](app/src/database/packages/) and [browser tools](editor/src/) are versioned together. The compiled JavaScript, local fonts and installation files are included. Installing the application requires no Node.js or CDN.
+
+For changes to the browser tools, use Node.js 22 or later and run these commands from the repository root.
+
+```sh
+npm --prefix editor ci --ignore-scripts --no-audit --no-fund
+npm --prefix editor test
+npm --prefix editor run build
+```
+
+Build the archive with Python 3 and validate it with SQLcl `26.3.0.260.1620`.
 
 ```sh
 python3 scripts/package.py
-python3 tests/check.py
 printf 'apex validate -input install/rest-workshop-10001.zip\nexit\n' | sql -S /nolog
+python3 tests/check.py
 ```
 
-The build generates ignored installation and upgrade files from the package sources, then writes the portable ZIP. The SQL export is generated separately from an imported APEX application. See [verification and refresh instructions](docs/implementation-status.md).
+Packaging generates install and upgrade scripts from the package sources. The standard SQL export comes from the installed application. Refresh it before checking changes that affect the exported files. Review [the TEST mapping](app/apexrest.json) before any deployment.
 
-[apexrest.json](app/apexrest.json) describes the local TEST workspace and uses a saved connection reference. It contains no credentials. Check the environment mapping and database identity before any deployment. The existing local installation is available at [REST Workshop](http://127.0.0.1:8080/ords/f?p=10001) when its ORDS service is running.
+[Verification and export procedure](docs/implementation-status.md) · [Remaining checks](docs/next-actions.md) · [Local test entry point](http://localhost:8080/ords/f?p=10001)
+
+
+## License and credits
+
+The original REST Workshop source is available under the [Apache License 2.0](LICENSE). You can inspect, modify and redistribute it under those terms. See [NOTICE](NOTICE) for bundled libraries, fonts and other attributions.
+
+Codex built the application with the [APEXREST plugin](https://github.com/apexrest-dev/apexrest). The application runs independently in Oracle APEX.

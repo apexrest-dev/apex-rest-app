@@ -1,0 +1,18 @@
+REST Workshop for Oracle APEX
+
+This independent application uses the APEXREST blank application scaffold.
+APEXREST is distributed under the Apache License, Version 2.0.
+https://github.com/apexrest-dev/apexrest
+
+The bundled JavaScript contains CodeMirror, Lezer and other MIT-licensed
+components. Their names, versions and license notices appear at the start
+of shared-components/static-files/workshop.js in the application source.
+
+Manrope and IBM Plex Mono are distributed under the SIL Open Font License
+1.1. The font files and their notices are in shared-components/static-files/fonts
+in the application source.
+
+Oracle-generated metadata and export files retain their original notices.
+Oracle APEX, Oracle REST Data Services and SQLcl are separate Oracle products.
+The workshop is an independent project. The Apache License does not grant
+trademark rights to the APEXREST name or logo.

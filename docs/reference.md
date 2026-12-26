@@ -6,8 +6,8 @@ The reference was the page, region, field and button metadata of application 485
 
 | APEX 26.1 reference | Page in 10001 | Workflow |
 | --- | --- | --- |
-| 0, service tree and schema | Navigation menu, 100 | Expand module → pattern → HTTP method. Links use APEX session checksums. Scope follows the application's parsing schema. |
-| 100, 102, overview and sample | 100, 120 | View schema status, ORDS version, linked counts, publication and security charts, and searchable routes. Install a greeting sample. Reset is restricted to the marked unpublished sample without a module privilege. |
+| 0, service tree and schema | Navigation menu, 200 | Expand module → pattern → HTTP method. Links use APEX session checksums. Scope follows the application's parsing schema. |
+| 100, 102, overview and sample | 100, 120, 200 | View schema status, ORDS version, linked counts and searchable routes. Install a greeting sample. Reset is restricted to the marked unpublished sample without a module privilege. |
 | 105, schema settings | 105 | Register, configure, enable or disable REST access. Set the base-path alias and catalog authentication. |
 | 108, 109, transfer | 108, 109 | SQL export with optional schema settings and privileges, single-module JSON transfer, restricted SQL import. |
 | 110, 120, modules | 110, 120 | Search, create, rename, change base path, publish, unpublish, set page size, CORS origins and comments, open OpenAPI, delete, drill into templates. |
@@ -17,12 +17,22 @@ The reference was the page, region, field and button metadata of application 485
 | 170, 180, roles | 170, 180 | Create and rename local roles, review privileges and remove unassigned roles. |
 | 190–195, enabled objects | 190, 194 | Enable tables, views, procedures, functions and packages. Maintain aliases and authentication. Inspect the endpoint and matching object role. Removing an AutoREST mapping leaves the database object intact. |
 
+## Developer additions
+
+| Page | Workflow |
+| --- | --- |
+| 200 · API Explorer | Home, schema context, sample, full-text search, module filtering, saved source, parameter and privilege details, HTTP requests, JSON checks and response comparison. |
+| 210 · JSON Tools | Browser-only JSON editor, file import and download, validation, formatting, path inspection and comparison. |
+| 130, 140 · Editors | SQL, PL/SQL and JavaScript highlighting, ETag query editing, code snippets, bind navigation, change review, search and keyboard save. |
+
+The [developer guide](developer-tools.md) covers the test workflow and the limits of each tool. The APEXREST theme uses local assets, a light workspace and a switchable grid.
+
 ## Boundaries
 
 - Sign in through Oracle APEX Accounts as an unlocked developer or administrator in the application workspace. Access requires all mapped schemas, including the parsing schema. End users and developers restricted to a subset of schemas are denied.
 - Each installation manages the parsing schema. There is no workspace-wide schema selector or privileged cross-schema proxy. Use separate installations with distinct IDs and aliases to manage more schemas on one instance.
 - Disabling REST access preserves the schema's definitions. The global deletion command from page 107 is intentionally absent.
-- The handler has an expandable monospace editor and a linked parameter form. Protected URI patterns use one line per entry. Inline help and the sample replace the old six-step tour. The application uses English labels.
+- The handler has an expandable source editor, a plain text fallback and a linked parameter form. Protected URI patterns use one line per entry. Inline help and the sample replace the old six-step tour. The application uses English labels.
 - System definitions and Oracle-managed privileges and roles are excluded from local maintenance. Catalog authentication alone does not protect a module. A missing direct privilege does not rule out protection by URI pattern.
 - The JSON format carries one module tree, including CORS, source and parameters. Permissions, clients, pre-authenticated requests, pre-hooks, database objects and MLE environments do not travel with it. Validate dependencies on the destination.
 - A SQL upload accepts a single literal `ORDS.DEFINE_MODULE` call followed by optional `SET_MODULE_ORIGINS_ALLOWED`, `DEFINE_TEMPLATE`, `DEFINE_HANDLER` and `DEFINE_PARAMETER` calls in parent-first order. The reader accepts the ORDS export wrapper, single-quoted strings with doubled quotes and concatenation, nonnegative integers and NULL. It recognizes the wrapper's transaction statements as text. Arbitrary expressions, DDL, additional statements, security changes and multi-module uploads are rejected. Only the installed ORDS 26.3.2 exporter has been tested with this reader.
