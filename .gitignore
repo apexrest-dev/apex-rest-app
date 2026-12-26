@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+.apexrest/
+*.log
+docs/evidence/
+dist/
+__pycache__/

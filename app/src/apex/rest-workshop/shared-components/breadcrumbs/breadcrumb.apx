@@ -1,0 +1,21 @@
+breadcrumb breadcrumb (
+    name: Breadcrumb
+
+    entry home (
+        name: Home
+        pageNumber: 100
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 100
+            }
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+)
+

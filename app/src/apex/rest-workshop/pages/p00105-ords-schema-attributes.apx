@@ -1,0 +1,238 @@
+page 105 (
+    name: ORDS Schema Attributes
+    alias: ORDS-SCHEMA-ATTRIBUTES
+    title: ORDS Schema Attributes
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region definition (
+        name: Schema access
+        type: staticContent
+        source {
+            htmlCode: Changes affect every REST endpoint in the parsing schema. Disabling access keeps definitions. Catalog protection applies to metadata, not to individual services.
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region page-title (
+        name: ORDS Schema Attributes
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    pageItem P105_ALIAS (
+        type: textField
+        label {
+            label: Schema alias
+        }
+        layout {
+            sequence: 20
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P105_AUTH (
+        type: selectList
+        label {
+            label: Catalog authentication
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Required;Y,Public;N
+            nullDisplayValue: - Select -
+        }
+        layout {
+            sequence: 40
+            region: @definition
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P105_ENABLED (
+        type: selectList
+        label {
+            label: REST access
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Enabled;Y,Disabled;N
+            nullDisplayValue: - Select -
+        }
+        layout {
+            sequence: 30
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P105_REV (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button apply (
+        buttonName: APPLY
+        label: Apply Schema Settings
+        layout {
+            sequence: 20
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Apply the access policy and URL alias to the entire parsing schema? Existing endpoint URLs or access can change.
+            style: warning
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 100
+                clearCache: 100
+            }
+        }
+    )
+
+    process apply-schema (
+        name: apply-schema
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_api.configure_schema(:P105_REV,:P105_ALIAS,:P105_ENABLED,:P105_AUTH); end;
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Schema settings applied.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000105002
+        }
+        serverSideCondition {
+            whenButtonPressed: @apply
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process load-settings (
+        name: load-settings
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  :P105_REV := rest_workshop_api.revision('SCHEMA',null);
+                  select nvl(max(pattern),lower(sys_context('USERENV','CURRENT_SCHEMA'))),
+                         case max(status) when 'DISABLED' then 'N' else 'Y' end,
+                         case max(auto_rest_auth) when 'DISABLED' then 'N' else 'Y' end
+                    into :P105_ALIAS,:P105_ENABLED,:P105_AUTH from user_ords_schemas;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 760000000105001
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    branch (
+        name: apply-schema-redirect
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 100
+                clearCache: 100
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @apply
+        }
+    )
+
+)
+

@@ -1,0 +1,615 @@
+page 130 (
+    name: Resource Template
+    alias: RESOURCE-TEMPLATE
+    title: Resource Template
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript-browser
+            function showEtagQuery() {
+                const item = apex.item("P130_QUERY");
+                if (apex.item("P130_ETAG").getValue() === "QUERY") {
+                    item.show();
+                } else {
+                    item.hide();
+                }
+            }
+            document.getElementById("P130_ETAG").addEventListener("change", showEtagQuery);
+            showEtagQuery();
+            ```
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region definition (
+        name: Resource Template
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region handlers (
+        name: Resource Handlers
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select h.method,h.source_type,h.items_per_page,h.mimes_allowed,
+                       (select count(*) from user_ords_parameters p where p.handler_id=h.id) parameters,h.id
+                  from user_ords_handlers h where h.template_id=:P130_ID order by h.method
+                ```
+            pageItemsToSubmit: P130_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P130_ID
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+        }
+        messages {
+            whenNoDataFound: Add an HTTP method and source for this URI.
+        }
+        advanced {
+            savedReportMappingIdentifier: 23701671909733125
+        }
+
+        column ID (
+            type: plainText
+            heading {
+                heading: ID
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column ITEMS_PER_PAGE (
+            type: plainText
+            heading {
+                heading: Page size
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column METHOD (
+            type: link
+            heading {
+                heading: Method
+            }
+            layout {
+                sequence: 10
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            link {
+                target: {
+                    page: 140
+                    items: {
+                        P140_ID: #ID#
+                    }
+                    clearCache: 140
+                }
+                linkText: #METHOD#
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column MIMES_ALLOWED (
+            type: plainText
+            heading {
+                heading: Allowed MIME types
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column PARAMETERS (
+            type: plainText
+            heading {
+                heading: Parameters
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column SOURCE_TYPE (
+            type: plainText
+            heading {
+                heading: Source Type
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1001 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 25
+            }
+
+            displayColumn ITEMS_PER_PAGE (
+                sequence: 3
+            )
+
+            displayColumn METHOD (
+                sequence: 1
+            )
+
+            displayColumn MIMES_ALLOWED (
+                sequence: 4
+            )
+
+            displayColumn PARAMETERS (
+                sequence: 5
+            )
+
+            displayColumn SOURCE_TYPE (
+                sequence: 2
+            )
+
+        )
+
+    )
+
+    region page-title (
+        name: Resource Template
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    pageItem P130_COMMENTS (
+        type: textarea
+        label {
+            label: Comments
+        }
+        layout {
+            sequence: 90
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P130_ETAG (
+        type: selectList
+        label {
+            label: ETag
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Secure hash;HASH,Query;QUERY,None;NONE
+            nullDisplayValue: - Select -
+        }
+        layout {
+            sequence: 70
+            region: @definition
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P130_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P130_MODULE (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P130_PATTERN (
+        type: textField
+        label {
+            label: URI pattern
+        }
+        layout {
+            sequence: 50
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P130_PRIORITY (
+        type: selectList
+        label {
+            label: Priority
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:0;0,1;1,2;2,3;3,4;4,5;5,6;6,7;7,8;8,9;9
+            nullDisplayValue: - Select -
+        }
+        layout {
+            sequence: 60
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P130_QUERY (
+        type: textarea
+        label {
+            label: ETag query (required for Query)
+        }
+        layout {
+            sequence: 80
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P130_REV (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P130_ROOT (
+        type: displayOnly
+        label {
+            label: Module and base path
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 40
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    button add-handler (
+        buttonName: ADD_HANDLER
+        label: Create Handler
+        layout {
+            sequence: 40
+            region: @handlers
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 140
+                items: {
+                    P140_TEMPLATE: &P130_ID.
+                }
+                clearCache: 140
+            }
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P130_ID
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 120
+                items: {
+                    P120_ID: &P130_MODULE.
+                }
+                clearCache: 120
+            }
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Delete this template, its handlers and their parameters?
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P130_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save Template
+        layout {
+            sequence: 30
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    process load-definition (
+        name: load-definition
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  if :P130_ID is not null then
+                    :P130_REV := rest_workshop_api.revision('TEMPLATE',:P130_ID);
+                    select module_id,uri_template,priority,etag_type,etag_query,comments
+                      into :P130_MODULE,:P130_PATTERN,:P130_PRIORITY,:P130_ETAG,:P130_QUERY,:P130_COMMENTS from user_ords_templates where id=:P130_ID;
+                  else
+                    :P130_REV := null;
+                    :P130_PRIORITY := '0'; :P130_ETAG := 'HASH';
+                  end if;
+                  select name||'   '||uri_prefix into :P130_ROOT from user_ords_modules where id=:P130_MODULE;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 760000000130001
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process remove-definition (
+        name: remove-definition
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  rest_workshop_api.remove_entry('TEMPLATE',:P130_ID,:P130_REV);
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Template removed.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000130003
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process save-definition (
+        name: save-definition
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  rest_workshop_api.save_template(:P130_ID,:P130_REV,:P130_MODULE,:P130_PATTERN,:P130_PRIORITY,:P130_ETAG,:P130_QUERY,:P130_COMMENTS);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Template saved.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000130002
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    branch (
+        name: save-definition-redirect
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 130
+                items: {
+                    P130_ID: &P130_ID.
+                }
+                clearCache: 130
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    branch (
+        name: remove-definition-redirect
+        execution {
+            sequence: 20
+        }
+        behavior {
+            target: {
+                page: 120
+                items: {
+                    P120_ID: &P130_MODULE.
+                }
+                clearCache: 120
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+)
+

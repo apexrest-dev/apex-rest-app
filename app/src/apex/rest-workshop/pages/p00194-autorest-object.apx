@@ -1,0 +1,388 @@
+page 194 (
+    name: AutoREST Object
+    alias: AUTOREST-OBJECT
+    title: AutoREST Object
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region definition (
+        name: AutoREST Object
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region page-title (
+        name: AutoREST Object
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    pageItem P194_ALIAS (
+        type: textField
+        label {
+            label: Object alias
+        }
+        layout {
+            sequence: 40
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P194_AUTH (
+        type: selectList
+        label {
+            label: Authentication
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Required;Y,Public;N
+            nullDisplayValue: - Select -
+        }
+        layout {
+            sequence: 50
+            region: @definition
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P194_ENDPOINT (
+        type: displayOnly
+        label {
+            label: Endpoint
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 60
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P194_ENDPOINT
+        }
+    )
+
+    pageItem P194_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P194_OBJECT (
+        type: selectList
+        label {
+            label: Database object
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select object_name||' ('||object_type||')' d,object_name r from user_objects
+                 where object_type in ('TABLE','VIEW','PROCEDURE','FUNCTION','PACKAGE') and status='VALID'
+                   and generated='N' and upper(object_name) not in ('REST_WORKSHOP_API','REST_WORKSHOP_IMPORT')
+                 order by object_name
+                ```
+            nullDisplayValue: - Select -
+        }
+        layout {
+            sequence: 30
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P194_REV (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P194_ROLE (
+        type: displayOnly
+        label {
+            label: Object authorization role
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 70
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P194_ROLE
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 190
+                clearCache: 190
+            }
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Remove AutoREST
+        layout {
+            sequence: 20
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Remove the AutoREST mapping? The underlying database object is retained.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P194_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Enable or Update
+        layout {
+            sequence: 30
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Expose this database object with the selected authentication policy? Public access permits anonymous requests.
+            style: warning
+        }
+    )
+
+    process load-definition (
+        name: load-definition
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  :P194_ENDPOINT := null;
+                  :P194_ROLE := null;
+                  if :P194_ID is not null then
+                    :P194_REV := rest_workshop_api.revision('OBJECT',:P194_ID);
+                    select parsing_object,object_alias,case auto_rest_auth when 'DISABLED' then 'N' else 'Y' end
+                      into :P194_OBJECT,:P194_ALIAS,:P194_AUTH from user_ords_enabled_objects where id=:P194_ID;
+                    select max(rtrim(apex_util.host_url('APEX_PATH'),'/') || '/' ||
+                               utl_url.escape(pattern,true,'UTF-8') || '/' ||
+                               utl_url.escape(:P194_ALIAS,true,'UTF-8') || '/')
+                      into :P194_ENDPOINT from user_ords_schemas where type='BASE_PATH';
+                    select max(r.role_name) into :P194_ROLE
+                      from user_ords_privilege_roles r join user_ords_enabled_objects o
+                        on r.privilege_name='oracle.dbtools.autorest.privilege.' || o.parsing_schema || '.' || o.parsing_object
+                     where o.id=:P194_ID and r.role_name='oracle.dbtools.role.autorest.' || o.parsing_schema || '.' || o.parsing_object;
+                  else
+                    :P194_REV := null;
+                    :P194_AUTH := 'Y';
+                  end if;
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 760000000194001
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process remove-definition (
+        name: remove-definition
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  rest_workshop_api.remove_entry('OBJECT',:P194_ID,:P194_REV);
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Object removed.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000194003
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process save-definition (
+        name: save-definition
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  rest_workshop_api.save_object(:P194_ID,:P194_REV,:P194_OBJECT,:P194_ALIAS,:P194_AUTH);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Object saved.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000194002
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    branch (
+        name: save-definition-redirect
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 190
+                clearCache: 190
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    branch (
+        name: remove-definition-redirect
+        execution {
+            sequence: 20
+        }
+        behavior {
+            target: {
+                page: 190
+                clearCache: 190
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+)
+

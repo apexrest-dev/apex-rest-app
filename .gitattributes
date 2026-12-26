@@ -1,0 +1,9 @@
+* text=auto
+*.apx text eol=lf
+*.sql text eol=lf
+*.png binary
+*.zip binary
+# Preserve the SQLcl-generated export verbatim.
+install/f10001.sql -text -whitespace linguist-generated=true
+# Oracle emits a final blank line and indented empty lines inside embedded blocks.
+app/src/apex/**/*.apx whitespace=-blank-at-eof,-blank-at-eol

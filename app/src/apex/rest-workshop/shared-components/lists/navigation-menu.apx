@@ -1,0 +1,38 @@
+list navigation-menu (
+    name: Navigation Menu
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            with nodes (node_id, parent_id, label, page_no, resource_id, icon, seq) as (
+                select 'home', null, 'Overview', 100, null, 'fa-home', 10 from dual
+                union all select 'modules',null,'Modules',110,null,'fa-plug',20 from dual
+                union all select 'm'||id,'modules',name,120,id,'fa-folder',20 from user_ords_modules
+                union all select 't'||id,'m'||module_id,uri_template,130,id,'fa-link',20 from user_ords_templates
+                union all select 'h'||id,'t'||template_id,method,140,id,'fa-code',20 from user_ords_handlers
+                union all select 'privs',null,'Privileges',150,null,'fa-lock',30 from dual
+                union all select 'roles',null,'Roles',170,null,'fa-users',40 from dual
+                union all select 'objects',null,'Enabled Objects',190,null,'fa-table',50 from dual
+                union all select 'export',null,'Export',108,null,'fa-download',60 from dual
+                union all select 'import',null,'Import',109,null,'fa-upload',70 from dual
+                union all select 'config',null,'Schema',105,null,'fa-database',80 from dual
+            )
+            select level, apex_escape.html(label),
+                   apex_page.get_url(p_page=>page_no,p_clear_cache=>to_char(page_no),
+                     p_items=>case when resource_id is not null then 'P'||page_no||'_ID' end,
+                     p_values=>to_char(resource_id)),
+                   case when (page_no=:APP_PAGE_ID and
+                              (resource_id is null or to_char(resource_id)=v('P'||page_no||'_ID')))
+                          or (page_no=150 and :APP_PAGE_ID=160)
+                          or (page_no=170 and :APP_PAGE_ID=180)
+                          or (page_no=190 and :APP_PAGE_ID=194)
+                        then 'YES' else 'NO' end,
+                   icon
+              from nodes
+             start with parent_id is null
+             connect by prior node_id=parent_id
+             order siblings by seq, label
+            ```
+    }
+)
+

@@ -1,0 +1,7 @@
+.apexrest/
+node_modules/
+.env
+/src/apex/rest-workshop/supporting-objects/install-scripts.apx
+/src/apex/rest-workshop/supporting-objects/upgrade-scripts.apx
+/src/apex/rest-workshop/supporting-objects/install-scripts/
+/src/apex/rest-workshop/supporting-objects/upgrade-scripts/

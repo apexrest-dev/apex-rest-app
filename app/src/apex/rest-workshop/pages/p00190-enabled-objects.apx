@@ -1,0 +1,233 @@
+page 190 (
+    name: Enabled Objects
+    alias: ENABLED-OBJECTS
+    title: Enabled Objects
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region objects (
+        name: Enabled Objects
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select parsing_object, type object_type,object_alias,status,auto_rest_auth,id
+                  from user_ords_enabled_objects order by parsing_object
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+        }
+        messages {
+            whenNoDataFound: Enable an object to expose it through AutoREST.
+        }
+        advanced {
+            savedReportMappingIdentifier: 23716031241733143
+        }
+
+        column AUTO_REST_AUTH (
+            type: plainText
+            heading {
+                heading: Authentication
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ID (
+            type: plainText
+            heading {
+                heading: ID
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column OBJECT_ALIAS (
+            type: plainText
+            heading {
+                heading: Alias
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column OBJECT_TYPE (
+            type: plainText
+            heading {
+                heading: Type
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column PARSING_OBJECT (
+            type: link
+            heading {
+                heading: Database object
+            }
+            layout {
+                sequence: 10
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            link {
+                target: {
+                    page: 194
+                    items: {
+                        P194_ID: #ID#
+                    }
+                    clearCache: 194
+                }
+                linkText: #PARSING_OBJECT#
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1001 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 25
+            }
+
+            displayColumn AUTO_REST_AUTH (
+                sequence: 5
+            )
+
+            displayColumn OBJECT_ALIAS (
+                sequence: 3
+            )
+
+            displayColumn OBJECT_TYPE (
+                sequence: 2
+            )
+
+            displayColumn PARSING_OBJECT (
+                sequence: 1
+            )
+
+            displayColumn STATUS (
+                sequence: 4
+            )
+
+        )
+
+    )
+
+    region page-title (
+        name: Enabled Objects
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    button add (
+        buttonName: ADD
+        label: Enable Object
+        layout {
+            sequence: 10
+            region: @objects
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 194
+                clearCache: 194
+            }
+        }
+    )
+
+)
+

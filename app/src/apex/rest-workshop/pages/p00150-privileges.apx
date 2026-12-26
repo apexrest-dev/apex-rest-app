@@ -1,0 +1,237 @@
+page 150 (
+    name: Privileges
+    alias: PRIVILEGES
+    title: Privileges
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region page-title (
+        name: Privileges
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    region privileges (
+        name: Privileges
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select p.name,p.label,
+                       (select count(*) from user_ords_privilege_roles where privilege_id=p.id) roles,
+                       (select count(*) from user_ords_privilege_modules where privilege_id=p.id) modules,
+                       (select count(*) from user_ords_privilege_mappings where privilege_id=p.id) patterns,p.id
+                  from user_ords_privileges p where p.schema_id in (select id from user_ords_schemas)
+                   and lower(p.name) not like 'oracle.%' order by p.name
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+        }
+        messages {
+            whenNoDataFound: Create a privilege to protect modules or URI patterns.
+        }
+        advanced {
+            savedReportMappingIdentifier: 23709983229733142
+        }
+
+        column ID (
+            type: plainText
+            heading {
+                heading: ID
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column LABEL (
+            type: plainText
+            heading {
+                heading: Label
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column MODULES (
+            type: plainText
+            heading {
+                heading: Modules
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column NAME (
+            type: link
+            heading {
+                heading: Privilege
+            }
+            layout {
+                sequence: 10
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            link {
+                target: {
+                    page: 160
+                    items: {
+                        P160_ID: #ID#
+                    }
+                    clearCache: 160
+                }
+                linkText: #NAME#
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column PATTERNS (
+            type: plainText
+            heading {
+                heading: Patterns
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ROLES (
+            type: plainText
+            heading {
+                heading: Roles
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1001 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 25
+            }
+
+            displayColumn LABEL (
+                sequence: 2
+            )
+
+            displayColumn MODULES (
+                sequence: 4
+            )
+
+            displayColumn NAME (
+                sequence: 1
+            )
+
+            displayColumn PATTERNS (
+                sequence: 5
+            )
+
+            displayColumn ROLES (
+                sequence: 3
+            )
+
+        )
+
+    )
+
+    button add (
+        buttonName: ADD
+        label: Create Privilege
+        layout {
+            sequence: 10
+            region: @privileges
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 160
+                clearCache: 160
+            }
+        }
+    )
+
+)
+

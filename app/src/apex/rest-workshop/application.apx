@@ -1,0 +1,56 @@
+app REST-WORKSHOP (
+    name: REST Workshop
+    logo {
+        type: text
+        text: &APP_TITLE.
+    }
+    navigation {
+        homeUrl: {
+            page: 100
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/side-navigation-menu
+        templateOptions: [
+            #DEFAULT#
+            t-TreeNav--styleA
+        ]
+        list: @navigation-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @/navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    authentication {
+        scheme: @oracle-apex-accounts
+    }
+    authorization {
+        scheme: @administration-rights
+    }
+    sessionManagement {
+        maxSessionLength: 28800
+        maxSessionIdleTime: 1800
+        sessionTimeoutWarning: 180
+    }
+    errorHandling {
+        errorHandlingFunctionName: rest_workshop_api.handle_error
+    }
+    advanced {
+        modernizeApp: true
+    }
+)
+

@@ -1,0 +1,31 @@
+authorization administration-rights (
+    name: Administration Rights
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            declare
+              l_admin number;
+            begin
+              if not apex_authentication.is_authenticated
+                 or sys_context('APEX$SESSION','WORKSPACE_ID') is null
+                 or sys_context('APEX$SESSION','APP_USER') is null
+                 or sys_context('APEX$SESSION','APP_USER') <> :APP_USER then
+                return false;
+              end if;
+              select count(*) into l_admin
+                from apex_workspace_apex_users
+               where workspace_id = to_number(sys_context('APEX$SESSION','WORKSPACE_ID'))
+                 and user_name = :APP_USER and is_admin = 'Yes' and account_locked = 'No';
+              return l_admin = 1 or apex_util.current_user_in_group(p_group_name => 'REST_WORKSHOP_ADMIN');
+            end;
+            ```
+    }
+    error {
+        errorMessage: REST Workshop requires workspace administration rights or the REST_WORKSHOP_ADMIN group.
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+

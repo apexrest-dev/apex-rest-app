@@ -1,0 +1,95 @@
+"""Check source, APEXlang archive and standard SQL export without an Oracle connection."""
+import json
+import re
+from collections import Counter
+from pathlib import Path
+from zipfile import ZipFile
+
+root = Path(__file__).resolve().parents[1]
+src = root / "app/src/apex/rest-workshop"
+install = root / "install"
+config = json.loads((root / "app/apexrest.json").read_text())
+assert config["toolchain"]["profile"] == "26.2"
+assert config["environments"]["test"]["applicationId"] == 10001
+assert json.loads((src / "deployments/default.json").read_text())["app"]["id"] == 10001
+assert json.loads((src / ".apex/apexlang.json").read_text())["mmdVersion"] == "26.2.0+3479"
+expected = {0, 100, 105, 108, 109, 110, 120, 130, 140, 145, 150, 160, 170, 180, 190, 194, 9999}
+pages = {int(p.name[1:6]): p.read_text() for p in (src / "pages").glob("*.apx")}
+assert set(pages) == expected
+assert "scheme: @administration-rights" in (src / "application.apx").read_text()
+assert "scheme: @oracle-apex-accounts" in (src / "application.apx").read_text()
+assert "REST_WORKSHOP_ADMIN" in (src / "shared-components/authorizations.apx").read_text()
+assert "authentication: public" in pages[9999]
+mappings = []
+counts = Counter()
+for number, page in pages.items():
+    if number not in (0, 9999):
+        assert "authentication: public" not in page
+        assert "authorizationScheme: @administration-rights" in page.split("    region ", 1)[0]
+        if number != 108:
+            assert "enableDuplicatePageSubmissions: false" in page, number
+    buttons = re.findall(r"^    button ([\w-]+) \(", page, re.M)
+    for button in re.findall(r"whenButtonPressed: @([\w-]+)", page):
+        assert button in buttons, (number, button)
+    for name in re.findall(r"^ +page: (\d+)$", page, re.M):
+        assert int(name) in pages, (number, name)
+    for key in re.findall(r"^ +(P\d+_\w+): ", page, re.M):
+        owner = int(key[1:].split("_")[0])
+        assert f"pageItem {key} (" in pages[owner], key
+    for process in re.findall(r"^    process .*?^    \)", page, re.M | re.S):
+        if number != 9999:
+            assert "authorizationScheme: @administration-rights" in process, number
+            if "point: beforeHeader" not in process:
+                assert "whenButtonPressed: @" in process, number
+    mappings += re.findall(r"executionMappingIdentifier: (\d+)", page)
+    counts.update(re.findall(r"^    (pageItem|process|button|region) ", page, re.M))
+assert len(set(mappings)) == len(mappings) == counts["process"]
+assert "dataType: clob" in pages[140] and "storage: request" in pages[140]
+for script in (root / "app/src/database/packages").glob("*.sql"):
+    code = script.read_text().lower()
+    assert "authid current_user" in code
+    assert not re.search(r"execute\s+immediate|dbms_sql\.|^\s*commit\s*;|ords_metadata\.|wwv_flow_", code, re.M)
+supporting = {}
+with ZipFile(install / "rest-workshop-10001.zip") as archive:
+    assert archive.testzip() is None
+    paths = {f.relative_to(src).as_posix() for f in src.rglob("*") if f.is_file() and f.name != ".DS_Store"}
+    assert paths == set(archive.namelist())
+    for name in paths:
+        assert archive.read(name) == (src / name).read_bytes(), name
+    for operation in ("install", "upgrade"):
+        base = f"supporting-objects/{operation}-scripts"
+        scripts = re.findall(r'Script "([^"]+)" .*?sequence: (\d+).*?contentFile: (\S+)',
+                             archive.read(base + ".apx").decode(), re.S)
+        assert sorted(int(seq) for _, seq, _ in scripts) == [10, 20, 30, 40, 50]
+        for name, sequence, filename in scripts:
+            supporting[operation.upper(), name, sequence] = archive.read(base + "/" + filename).decode()
+sql = (install / "f10001.sql").read_text()
+for expected_sql in ("p_default_application_id=>10001", "p_release=>'26.2.", "p_data_type=>'CLOB'",
+                     "p_page_protection_enabled_y_n=>'Y'", "p_scheme_type=>'NATIVE_APEX_ACCOUNTS'",
+                     "p_button_name=>'RESET_SAMPLE'", "rest_workshop_import.read_sql"):
+    assert expected_sql in sql, expected_sql
+# SQLcl splits each script across indexed fragments and interleaves line-feed
+# expressions. Compare the decoded text, name and order to the APEXlang ZIP.
+exported = {}
+for block in sql.split("prompt --application/deployment/install/")[1:]:
+    source, meta = block.split("wwv_flow_imp_shared.create_install_script(", 1)
+    name, sequence, operation = re.search(
+        r"p_name=>'([^']+)'\n,p_sequence=>(\d+)\n,p_script_type=>'(INSTALL|UPGRADE)'", meta
+    ).groups()
+    fragments = re.findall(r"^wwv_flow_imp\.g_varchar2_table\((\d+)\) := (.*?);$", source, re.M | re.S)
+    assert [int(index) for index, _ in fragments] == list(range(1, len(fragments) + 1))
+    parts = []
+    for _, fragment in fragments:
+        lines = fragment.split("||wwv_flow.LF||\n")
+        assert all(re.fullmatch(r"'(?:''|[^'])*'", line) for line in lines), name
+        parts.append("\n".join(line[1:-1].replace("''", "'") for line in lines))
+    key = operation, name, sequence
+    assert key not in exported
+    exported[key] = "".join(parts)
+assert exported.keys() == supporting.keys()
+for key in supporting:
+    assert exported[key] == supporting[key], key
+for label, count in (("Pages", len(pages)), ("Items", counts["pageItem"]), ("Regions", counts["region"]),
+                     ("Processes", counts["process"]), ("Buttons", counts["button"])):
+    assert int(re.search(rf"^-- +{label}: +(\d+)", sql, re.M).group(1)) == count, label
+print(f"Verified app 10001 with {len(pages)} pages, {counts['process']} processes and both import formats.")

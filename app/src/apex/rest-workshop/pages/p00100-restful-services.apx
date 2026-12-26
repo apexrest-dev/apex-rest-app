@@ -1,0 +1,778 @@
+page 100 (
+    name: RESTful Services
+    alias: RESTFUL-SERVICES
+    title: RESTful Services
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region aliases (
+        name: Object aliases
+        type: chart
+        layout {
+            sequence: 100
+            slot: body
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        chart {
+            type: donut
+        }
+
+        series s1 (
+            name: Object aliases
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery: select case when lower(parsing_object)=lower(object_alias) then 'Original name' else 'Aliased' end category, count(*) total from user_ords_enabled_objects group by case when lower(parsing_object)=lower(object_alias) then 'Original name' else 'Aliased' end
+            }
+            columnMapping {
+                label: CATEGORY
+                value: TOTAL
+            }
+        )
+
+    )
+
+    region definition (
+        name: Schema
+        type: staticContent
+        source {
+            htmlCode: <strong>&P100_SCHEMA!HTML.</strong> &nbsp; · &nbsp; ORDS &P100_VERSION!HTML. &nbsp; · &nbsp; &P100_STATUS!HTML.
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region modules (
+        name: Modules
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery: select 'Modules' heading, to_char(count(*)) total from user_ords_modules
+        }
+        layout {
+            sequence: 20
+            slot: body
+            columnSpan: 3
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        card {
+            primaryKeyColumn1: HEADING
+        }
+        title {
+            column: TOTAL
+        }
+        body {
+            column: HEADING
+        }
+
+        action open (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: 110
+                    clearCache: 110
+                }
+            }
+            security {
+                authorizationScheme: @administration-rights
+            }
+        )
+
+    )
+
+    region objects (
+        name: Enabled Objects
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery: select 'Enabled Objects' heading, to_char(count(*)) total from user_ords_enabled_objects
+        }
+        layout {
+            sequence: 50
+            slot: body
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        card {
+            primaryKeyColumn1: HEADING
+        }
+        title {
+            column: TOTAL
+        }
+        body {
+            column: HEADING
+        }
+
+        action open (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: 190
+                    clearCache: 190
+                }
+            }
+            security {
+                authorizationScheme: @administration-rights
+            }
+        )
+
+    )
+
+    region page-title (
+        name: RESTful Services
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    region privileges (
+        name: Privileges
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Privileges' heading, to_char(count(*)) total from user_ords_privileges
+                 where schema_id in (select id from user_ords_schemas) and lower(name) not like 'oracle.%'
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        card {
+            primaryKeyColumn1: HEADING
+        }
+        title {
+            column: TOTAL
+        }
+        body {
+            column: HEADING
+        }
+
+        action open (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: 150
+                    clearCache: 150
+                }
+            }
+            security {
+                authorizationScheme: @administration-rights
+            }
+        )
+
+    )
+
+    region publication (
+        name: Module status
+        type: chart
+        layout {
+            sequence: 80
+            slot: body
+            columnSpan: 4
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        chart {
+            type: donut
+        }
+
+        series s1 (
+            name: Module status
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery: select replace(initcap(status),'_',' ') category, count(*) total from user_ords_modules group by status
+            }
+            columnMapping {
+                label: CATEGORY
+                value: TOTAL
+            }
+        )
+
+    )
+
+    region roles (
+        name: Roles
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Roles' heading, to_char(count(*)) total from user_ords_roles
+                 where schema_id in (select id from user_ords_schemas) and lower(name) not like 'oracle.%'
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: #DEFAULT#
+        }
+        card {
+            primaryKeyColumn1: HEADING
+        }
+        title {
+            column: TOTAL
+        }
+        body {
+            column: HEADING
+        }
+
+        action open (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: 170
+                    clearCache: 170
+                }
+            }
+            security {
+                authorizationScheme: @administration-rights
+            }
+        )
+
+    )
+
+    region routes (
+        name: Service routes
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select h.method || ' ' || rtrim(m.uri_prefix,'/') || '/' || ltrim(t.uri_template,'/') route,
+                       m.name module_name, m.status, h.source_type, pm.privilege_name, h.id
+                  from user_ords_modules m join user_ords_templates t on t.module_id=m.id
+                  join user_ords_handlers h on h.template_id=t.id
+                  left join user_ords_privilege_modules pm on pm.module_id=m.id
+                 order by m.name,t.uri_template,h.method
+                ```
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+        }
+        messages {
+            whenNoDataFound: No handlers yet. Create a module, add a URI template and define a handler.
+        }
+        advanced {
+            savedReportMappingIdentifier: 23691097880733082
+        }
+
+        column ID (
+            type: plainText
+            heading {
+                heading: ID
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column MODULE_NAME (
+            type: plainText
+            heading {
+                heading: Module
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column PRIVILEGE_NAME (
+            type: plainText
+            heading {
+                heading: Module privilege
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ROUTE (
+            type: link
+            heading {
+                heading: Method and path
+            }
+            layout {
+                sequence: 10
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            link {
+                target: {
+                    page: 140
+                    items: {
+                        P140_ID: #ID#
+                    }
+                    clearCache: 140
+                }
+                linkText: #ROUTE#
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column SOURCE_TYPE (
+            type: plainText
+            heading {
+                heading: Source Type
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1001 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 25
+            }
+
+            displayColumn MODULE_NAME (
+                sequence: 2
+            )
+
+            displayColumn PRIVILEGE_NAME (
+                sequence: 5
+            )
+
+            displayColumn ROUTE (
+                sequence: 1
+            )
+
+            displayColumn SOURCE_TYPE (
+                sequence: 4
+            )
+
+            displayColumn STATUS (
+                sequence: 3
+            )
+
+        )
+
+    )
+
+    region security (
+        name: Module privileges
+        type: chart
+        layout {
+            sequence: 90
+            slot: body
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        chart {
+            type: donut
+        }
+
+        series s1 (
+            name: Module privileges
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery: select case when pm.privilege_id is null then 'No direct privilege' else 'Assigned' end category, count(*) total from user_ords_modules m left join user_ords_privilege_modules pm on pm.module_id=m.id group by case when pm.privilege_id is null then 'No direct privilege' else 'Assigned' end
+            }
+            columnMapping {
+                label: CATEGORY
+                value: TOTAL
+            }
+        )
+
+    )
+
+    region tools (
+        name: Transfer and samples
+        type: staticContent
+        source {
+            htmlCode: The sample creates an unpublished GET handler at /workshop-sample/greeting/:name.
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P100_SAMPLE_ID (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P100_SCHEMA (
+        type: hidden
+        layout {
+            sequence: 5
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: restricted
+        }
+    )
+
+    pageItem P100_STATUS (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P100_VERSION (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button configure (
+        buttonName: CONFIGURE
+        label: Configure Schema
+        layout {
+            sequence: 10
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-gear
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 105
+                clearCache: 105
+            }
+        }
+    )
+
+    button export (
+        buttonName: EXPORT
+        label: Export
+        layout {
+            sequence: 40
+            region: @tools
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-download
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 108
+                clearCache: 108
+            }
+        }
+    )
+
+    button import (
+        buttonName: IMPORT
+        label: Import
+        layout {
+            sequence: 30
+            region: @tools
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-upload
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 109
+                clearCache: 109
+            }
+        }
+    )
+
+    button new-module (
+        buttonName: NEW_MODULE
+        label: Create Module
+        layout {
+            sequence: 20
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 120
+                clearCache: 120
+            }
+        }
+    )
+
+    button sample (
+        buttonName: SAMPLE
+        label: Install Sample
+        layout {
+            sequence: 50
+            region: @tools
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Create the unpublished workshop.sample module? Existing definitions are never overwritten.
+            style: warning
+        }
+        serverSideCondition {
+            type: noRowsReturned
+            sqlQuery: select 1 from user_ords_modules where name='workshop.sample' or uri_prefix='/workshop-sample/'
+        }
+    )
+
+    process identify-schema (
+        name: identify-schema
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  :P100_SCHEMA := sys_context('USERENV','CURRENT_SCHEMA');
+                  :P100_VERSION := ords.installed_version;
+                  select nvl(max(status || '  /' || pattern || '/   ·   Catalog authentication ' || lower(auto_rest_auth)),
+                             'Not registered. Configure the schema to get started.')
+                  into :P100_STATUS from user_ords_schemas;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 760000000100001
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process install-sample (
+        name: install-sample
+        type: executeCode
+        source {
+            plsqlCode: begin rest_workshop_api.install_sample(:P100_SAMPLE_ID); end;
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Unpublished sample installed.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000100002
+        }
+        serverSideCondition {
+            whenButtonPressed: @sample
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    branch (
+        name: install-sample-redirect
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 120
+                items: {
+                    P120_ID: &P100_SAMPLE_ID.
+                }
+                clearCache: 120
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @sample
+        }
+    )
+
+)
+

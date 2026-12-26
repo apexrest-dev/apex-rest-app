@@ -1,0 +1,193 @@
+page 109 (
+    name: Import RESTful Services
+    alias: IMPORT-RESTFUL-SERVICES
+    title: Import RESTful Services
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region definition (
+        name: New unpublished module
+        type: staticContent
+        source {
+            htmlCode: Upload one UTF-8 REST Workshop JSON file or a single-module ORDS SQL export without schema settings or privileges. The module name and base path must be unused. Review source, origins and privilege assignments before publishing. SQL scripts are never executed here.
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region page-title (
+        name: Import RESTful Services
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    pageItem P109_FILE (
+        type: fileUpload
+        label {
+            label: Module file
+        }
+        display {
+            displayAs: blockDropzone
+        }
+        storage {
+            type: appTempFiles
+            purgeFileAt: endOfRequest
+            fileTypes: .json,.sql
+            maxFileSize: 10240
+        }
+        layout {
+            sequence: 20
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P109_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 100
+                clearCache: 100
+            }
+        }
+    )
+
+    button import (
+        buttonName: IMPORT
+        label: Import Module
+        layout {
+            sequence: 20
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-upload
+        }
+    )
+
+    process import-module (
+        name: import-module
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  l_file blob;
+                  l_name varchar2(4000);
+                  l_doc clob;
+                  l_dest integer := 1;
+                  l_src integer := 1;
+                  l_context integer := dbms_lob.default_lang_ctx;
+                  l_warning integer;
+                begin
+                  select blob_content,filename into l_file,l_name from apex_application_temp_files where name=:P109_FILE;
+                  if dbms_lob.getlength(l_file)>10485760 then raise_application_error(-20001,'File exceeds 10 MiB.'); end if;
+                  dbms_lob.createtemporary(l_doc,true,dbms_lob.call);
+                  dbms_lob.converttoclob(l_doc,l_file,dbms_lob.lobmaxsize,l_dest,l_src,nls_charset_id('AL32UTF8'),l_context,l_warning);
+                  if l_warning<>0 then raise_application_error(-20001,'Use a UTF-8 file.'); end if;
+                  if lower(substr(l_name,-4))='.sql' then
+                    rest_workshop_import.read_sql(l_doc,:P109_ID);
+                  else
+                    rest_workshop_api.import_module(l_doc,:P109_ID);
+                  end if;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Imported unpublished module. Review access before publishing.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000109001
+        }
+        serverSideCondition {
+            whenButtonPressed: @import
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    branch (
+        name: import-module-redirect
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 120
+                items: {
+                    P120_ID: &P109_ID.
+                }
+                clearCache: 120
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @import
+        }
+    )
+
+)
+

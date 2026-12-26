@@ -1,0 +1,720 @@
+page 140 (
+    name: Resource Handler
+    alias: RESOURCE-HANDLER
+    title: Resource Handler
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript-browser
+            const source = document.getElementById("P140_SOURCE");
+            const status = document.getElementById("rw-position");
+            const expand = document.getElementById("rw-expand");
+            if (source && status && expand) {
+                function updatePosition() {
+                    const prefix = source.value.slice(0, source.selectionStart);
+                    const row = prefix.split("\n").length;
+                    const column = prefix.length - prefix.lastIndexOf("\n");
+                    status.textContent = "Line " + row + ", column " + column;
+                }
+                ["input", "keyup", "click", "select"].forEach(event => source.addEventListener(event, updatePosition));
+                updatePosition();
+                expand.addEventListener("click", () => {
+                    const large = source.classList.toggle("rw-expanded");
+                    expand.setAttribute("aria-pressed", String(large));
+                    expand.textContent = large ? "Restore height" : "Expand editor";
+                    source.focus({preventScroll: true});
+                    expand.scrollIntoView({block: "nearest"});
+                });
+                expand.hidden = false;
+            }
+            ```
+    }
+    css {
+        inline:
+            ```css
+            #P140_SOURCE {
+                font: 0.9375rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+                tab-size: 4;
+                min-height: 18rem;
+                white-space: pre;
+                overflow: auto;
+            }
+            #P140_SOURCE.rw-expanded { height: 72vh; }
+            .rw-editor-bar { display: flex; align-items: center; gap: 1rem; margin-block: .5rem; }
+            ```
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region definition (
+        name: Resource Handler
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region page-title (
+        name: Resource Handler
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    region parameters (
+        name: Parameters
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select name,bind_variable_name,source_type,param_type,access_method,id
+                  from user_ords_parameters where handler_id=:P140_ID order by name
+                ```
+            pageItemsToSubmit: P140_ID
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P140_ID
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+        }
+        messages {
+            whenNoDataFound: Add a header, URI or response parameter to map an HTTP value to a bind variable.
+        }
+        advanced {
+            savedReportMappingIdentifier: 23704784126733126
+        }
+
+        column ACCESS_METHOD (
+            type: plainText
+            heading {
+                heading: Direction
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column BIND_VARIABLE_NAME (
+            type: plainText
+            heading {
+                heading: Bind variable
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column ID (
+            type: plainText
+            heading {
+                heading: ID
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column NAME (
+            type: link
+            heading {
+                heading: Parameter
+            }
+            layout {
+                sequence: 10
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            link {
+                target: {
+                    page: 145
+                    items: {
+                        P145_ID: #ID#
+                    }
+                    clearCache: 145
+                }
+                linkText: #NAME#
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column PARAM_TYPE (
+            type: plainText
+            heading {
+                heading: Data type
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column SOURCE_TYPE (
+            type: plainText
+            heading {
+                heading: Source
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1001 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 25
+            }
+
+            displayColumn ACCESS_METHOD (
+                sequence: 5
+            )
+
+            displayColumn BIND_VARIABLE_NAME (
+                sequence: 2
+            )
+
+            displayColumn NAME (
+                sequence: 1
+            )
+
+            displayColumn PARAM_TYPE (
+                sequence: 4
+            )
+
+            displayColumn SOURCE_TYPE (
+                sequence: 3
+            )
+
+        )
+
+    )
+
+    region source (
+        name: Source
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                For a query, enter a SELECT without a trailing semicolon. For PL/SQL, enter a complete anonymous block without a slash. URI variables use :name.
+                <div class="rw-editor-bar">
+                  <button class="t-Button t-Button--small" type="button" id="rw-expand" aria-controls="P140_SOURCE" aria-pressed="false" hidden>Expand editor</button>
+                  <span id="rw-position"></span>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P140_COMMENTS (
+        type: textarea
+        label {
+            label: Comments
+        }
+        layout {
+            sequence: 100
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P140_ENV (
+        type: textField
+        label {
+            label: MLE environment
+        }
+        layout {
+            sequence: 90
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P140_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P140_METHOD (
+        type: selectList
+        label {
+            label: Method
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:GET;GET,POST;POST,PUT;PUT,DELETE;DELETE
+            nullDisplayValue: - Select -
+        }
+        layout {
+            sequence: 50
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P140_MIMES (
+        type: textField
+        label {
+            label: Allowed MIME types
+        }
+        layout {
+            sequence: 80
+            region: @definition
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P140_REV (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P140_ROUTE (
+        type: displayOnly
+        label {
+            label: Resource path
+        }
+        settings {
+            sendOnPageSubmit: false
+        }
+        layout {
+            sequence: 40
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P140_SIZE (
+        type: numberField
+        label {
+            label: Items per page (optional)
+        }
+        layout {
+            sequence: 70
+            region: @definition
+            slot: regionBody
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P140_SOURCE (
+        type: textarea
+        label {
+            label: Handler source
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 110
+            region: @source
+            slot: regionBody
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 22
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            customAttributes: spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off"
+        }
+        sessionState {
+            dataType: clob
+            storage: request
+        }
+    )
+
+    pageItem P140_TEMPLATE (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @definition
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P140_TYPE (
+        type: selectList
+        label {
+            label: Source type
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Collection query' d, 'json/collection' r from dual
+                union all select 'Collection item' d, 'json/item' r from dual
+                union all select 'PL/SQL' d, 'plsql/block' r from dual
+                union all select 'Media resource' d, 'resource/lob' r from dual
+                union all select 'JavaScript (MLE)' d, 'mle/javascript' r from dual
+                union all select 'Legacy query (JSON)' d, 'json/query' r from dual
+                union all select 'Legacy query (CSV)' d, 'csv/query' r from dual
+                union all select 'Legacy single row' d, 'json/query;type=single' r from dual
+                union all select 'Legacy feed' d, 'json/query;type=feed' r from dual
+                ```
+            nullDisplayValue: - Select -
+        }
+        layout {
+            sequence: 60
+            region: @definition
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    button add-parameter (
+        buttonName: ADD_PARAMETER
+        label: Add Parameter
+        layout {
+            sequence: 40
+            region: @parameters
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 145
+                items: {
+                    P145_HANDLER: &P140_ID.
+                }
+                clearCache: 145
+            }
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P140_ID
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 130
+                items: {
+                    P130_ID: &P140_TEMPLATE.
+                }
+                clearCache: 130
+            }
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Delete the handler and all its parameters?
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P140_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save Handler
+        layout {
+            sequence: 30
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    process load-definition (
+        name: load-definition
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  if :P140_ID is not null then
+                    :P140_REV := rest_workshop_api.revision('HANDLER',:P140_ID);
+                    select template_id,method,source_type,items_per_page,mimes_allowed,mle_env_name,comments,source
+                      into :P140_TEMPLATE,:P140_METHOD,:P140_TYPE,:P140_SIZE,:P140_MIMES,:P140_ENV,:P140_COMMENTS,:P140_SOURCE from user_ords_handlers where id=:P140_ID;
+                  else
+                    :P140_REV := null;
+                    :P140_METHOD := 'GET'; :P140_TYPE := 'json/collection';
+                  end if;
+                  select case when s.type='BASE_PATH' then rtrim(apex_util.host_url('APEX_PATH'),'/')||'/'||s.pattern end
+                         ||'/'||trim(both '/' from m.uri_prefix)||'/'||ltrim(t.uri_template,'/') into :P140_ROUTE
+                    from user_ords_templates t join user_ords_modules m on m.id=t.module_id
+                    left join user_ords_schemas s on s.id=m.schema_id where t.id=:P140_TEMPLATE;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 760000000140001
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process remove-definition (
+        name: remove-definition
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  rest_workshop_api.remove_entry('HANDLER',:P140_ID,:P140_REV);
+                end;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Handler removed.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000140003
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process save-definition (
+        name: save-definition
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  rest_workshop_api.save_handler(:P140_ID,:P140_REV,:P140_TEMPLATE,:P140_METHOD,:P140_TYPE,:P140_SOURCE,:P140_SIZE,:P140_MIMES,:P140_ENV,:P140_COMMENTS);
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Handler saved.
+        }
+        advanced {
+            executionMappingIdentifier: 760000000140002
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    branch (
+        name: save-definition-redirect
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 140
+                items: {
+                    P140_ID: &P140_ID.
+                }
+                clearCache: 140
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    branch (
+        name: remove-definition-redirect
+        execution {
+            sequence: 20
+        }
+        behavior {
+            target: {
+                page: 130
+                items: {
+                    P130_ID: &P140_TEMPLATE.
+                }
+                clearCache: 130
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+)
+

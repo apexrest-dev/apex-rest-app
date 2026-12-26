@@ -1,0 +1,256 @@
+page 110 (
+    name: Modules
+    alias: MODULES
+    title: Modules
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region modules (
+        name: Modules
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select m.name, m.uri_prefix, replace(initcap(m.status),'_',' ') status,
+                       m.items_per_page,pm.privilege_name,
+                       (select count(*) from user_ords_templates t where t.module_id=m.id) templates,m.id
+                  from user_ords_modules m left join user_ords_privilege_modules pm on pm.module_id=m.id
+                 order by m.name
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+        }
+        messages {
+            whenNoDataFound: Create a module to group related REST endpoints under a base path.
+        }
+        advanced {
+            savedReportMappingIdentifier: 23697369509733107
+        }
+
+        column ID (
+            type: plainText
+            heading {
+                heading: ID
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column ITEMS_PER_PAGE (
+            type: plainText
+            heading {
+                heading: Page size
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column NAME (
+            type: link
+            heading {
+                heading: Module
+            }
+            layout {
+                sequence: 10
+            }
+            accessibility {
+                valueIdentifiesRow: true
+            }
+            link {
+                target: {
+                    page: 120
+                    items: {
+                        P120_ID: #ID#
+                    }
+                    clearCache: 120
+                }
+                linkText: #NAME#
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column PRIVILEGE_NAME (
+            type: plainText
+            heading {
+                heading: Module privilege
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TEMPLATES (
+            type: plainText
+            heading {
+                heading: Templates
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column URI_PREFIX (
+            type: plainText
+            heading {
+                heading: Base path
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1001 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 25
+            }
+
+            displayColumn ITEMS_PER_PAGE (
+                sequence: 4
+            )
+
+            displayColumn NAME (
+                sequence: 1
+            )
+
+            displayColumn PRIVILEGE_NAME (
+                sequence: 5
+            )
+
+            displayColumn STATUS (
+                sequence: 3
+            )
+
+            displayColumn TEMPLATES (
+                sequence: 6
+            )
+
+            displayColumn URI_PREFIX (
+                sequence: 2
+            )
+
+        )
+
+    )
+
+    region page-title (
+        name: Modules
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    button add (
+        buttonName: ADD
+        label: Create Module
+        layout {
+            sequence: 10
+            region: @modules
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 120
+                clearCache: 120
+            }
+        }
+    )
+
+)
+

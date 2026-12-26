@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "projectId": "rest-workshop",
+  "application": {
+    "sourceDir": "src/apex/rest-workshop",
+    "alias": "rest-workshop"
+  },
+  "database": {
+    "migrationsDir": "src/database/migrations",
+    "packagesDir": "src/database/packages"
+  },
+  "toolchain": {
+    "lockFile": "apexrest.toolchain.lock.json",
+    "profile": "26.2"
+  },
+  "environments": {
+    "test": {
+      "kind": "test",
+      "readConnectionRef": "local-262",
+      "deployConnectionRef": "local-262",
+      "workspace": "APEXREST_262_TEST",
+      "parsingSchema": "APEXREST_262_TEST",
+      "applicationId": 10001,
+      "baseUrl": "http://localhost:8080/ords/",
+      "databaseIdentity": {
+        "dbUniqueName": "FREE",
+        "serviceName": "freepdb1"
+      }
+    }
+  },
+  "artifacts": {
+    "directory": ".apexrest/artifacts",
+    "retentionDays": 7
+  }
+}

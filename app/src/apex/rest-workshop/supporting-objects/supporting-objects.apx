@@ -1,0 +1,26 @@
+supportingObject (
+    prerequisites {
+        systemPrivileges: createProcedure
+    }
+    installation {
+        objectNames: REST_WORKSHOP_API,REST_WORKSHOP_IMPORT
+    }
+    installationMessages {
+        welcome: Install the two REST Workshop packages in the schema that owns your ORDS definitions.
+        confirmation: Install REST_WORKSHOP_API and REST_WORKSHOP_IMPORT? Existing packages with these names will be replaced.
+        installSuccess: REST Workshop packages installed.
+    }
+    upgrade {
+        upgradeWhenSqlQuery: select 1 from user_objects where object_name='REST_WORKSHOP_API' and object_type='PACKAGE'
+    }
+    upgradeMessages {
+        confirmation: Replace both REST Workshop packages? Existing REST definitions are retained.
+    }
+    deinstall {
+        scriptFile: deinstall-script.sql
+    }
+    deinstallationMessages {
+        confirmation: Remove both REST Workshop packages? This leaves all ORDS definitions intact.
+    }
+)
+
