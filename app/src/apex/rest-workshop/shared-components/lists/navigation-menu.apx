@@ -10,6 +10,8 @@ list navigation-menu (
                 union all select 'm'||id,'modules',name,120,id,'fa-folder',20 from user_ords_modules
                 union all select 't'||id,'m'||module_id,uri_template,130,id,'fa-link',20 from user_ords_templates
                 union all select 'h'||id,'t'||template_id,method,140,id,'fa-code',20 from user_ords_handlers
+                union all select 'explorer',null,'API Explorer',200,null,'fa-play-circle',23 from dual
+                union all select 'json',null,'JSON Tools',210,null,'fa-code',25 from dual
                 union all select 'privs',null,'Privileges',150,null,'fa-lock',30 from dual
                 union all select 'roles',null,'Roles',170,null,'fa-users',40 from dual
                 union all select 'objects',null,'Enabled Objects',190,null,'fa-table',50 from dual

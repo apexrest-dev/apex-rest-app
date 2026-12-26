@@ -7,3 +7,5 @@
 install/f10001.sql -text -whitespace linguist-generated=true
 # Oracle emits a final blank line and indented empty lines inside embedded blocks.
 app/src/apex/**/*.apx whitespace=-blank-at-eof,-blank-at-eol
+# Bundled CodeMirror and the complete dependency notices are generated from editor/.
+app/src/apex/rest-workshop/shared-components/static-files/workshop.js -text -whitespace linguist-generated=true

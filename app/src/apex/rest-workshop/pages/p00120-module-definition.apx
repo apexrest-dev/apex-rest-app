@@ -466,6 +466,38 @@ page 120 (
         }
     )
 
+    button explore (
+        buttonName: EXPLORE
+        label: Explore APIs
+        layout {
+            sequence: 15
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-play-circle
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 200
+                items: {
+                    P200_MODULE: &P120_ID.
+                }
+                clearCache: 200
+            }
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P120_ID
+        }
+    )
+
     button export (
         buttonName: EXPORT
         label: Export

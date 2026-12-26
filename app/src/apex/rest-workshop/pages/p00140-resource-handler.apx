@@ -7,54 +7,11 @@ page 140 (
         templateOptions: #DEFAULT#
     }
     javaScript {
-        executeWhenPageLoads:
-            ```javascript-browser
-            const source = document.getElementById("P140_SOURCE");
-            const status = document.getElementById("rw-position");
-            const expand = document.getElementById("rw-expand");
-            if (source && status && expand) {
-                function updatePosition() {
-                    const prefix = source.value.slice(0, source.selectionStart);
-                    const row = prefix.split("\n").length;
-                    const column = prefix.length - prefix.lastIndexOf("\n");
-                    status.textContent = "Line " + row + ", column " + column;
-                }
-                ["input", "keyup", "click", "select"].forEach(event => source.addEventListener(event, updatePosition));
-                updatePosition();
-                expand.addEventListener("click", () => {
-                    const large = source.classList.toggle("rw-expanded");
-                    expand.setAttribute("aria-pressed", String(large));
-                    expand.textContent = large ? "Restore height" : "Expand editor";
-                    source.focus({preventScroll: true});
-                    expand.scrollIntoView({block: "nearest"});
-                });
-                const field = source.closest(".t-Form-fieldContainer");
-                if (field) field.before(expand.parentElement);
-                expand.hidden = false;
-            }
-            ```
+        fileUrls: #APP_FILES#workshop.js
+        executeWhenPageLoads: RestWorkshop.handler();
     }
     css {
-        inline:
-            ```css
-            #P140_SOURCE_CONTAINER .apex-item-group--textarea {
-                flex: 1 1 100%;
-                min-width: 0;
-            }
-            #P140_SOURCE {
-                width: 100%;
-                box-sizing: border-box;
-                resize: vertical !important;
-                font: 0.9375rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
-                tab-size: 4;
-                height: clamp(16rem, 42vh, 30rem);
-                min-height: 12rem;
-                white-space: pre;
-                overflow: auto;
-            }
-            #P140_SOURCE.rw-expanded { height: max(32rem, 72vh); }
-            .rw-editor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: .5rem; }
-            ```
+        fileUrls: #APP_FILES#workshop.css
     }
     security {
         authorizationScheme: @administration-rights
@@ -275,14 +232,7 @@ page 140 (
         name: Source
         type: staticContent
         source {
-            htmlCode:
-                ```html
-                For a query, enter a SELECT without a trailing semicolon. For PL/SQL, enter a complete anonymous block without a slash. URI variables use :name.
-                <div class="rw-editor-bar">
-                  <button class="t-Button t-Button--small" type="button" id="rw-expand" aria-controls="P140_SOURCE" aria-pressed="false" hidden>Expand editor</button>
-                  <span id="rw-position"></span>
-                </div>
-                ```
+            htmlCode: <div id="rw-editor-help">Use a SELECT without a trailing semicolon or a PL/SQL block without a slash. URI variables use :name.</div>
         }
         layout {
             sequence: 20
@@ -599,6 +549,41 @@ page 140 (
         }
         behavior {
             warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: rw-save-native
+        }
+    )
+
+    button test-handler (
+        buttonName: TEST_HANDLER
+        label: Test Handler
+        layout {
+            sequence: 25
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-play-circle
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 200
+                items: {
+                    P200_ID: &P140_ID.
+                }
+                clearCache: 200
+            }
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P140_ID
         }
     )
 

@@ -1,0 +1,71 @@
+page 210 (
+    name: JSON Tools
+    alias: JSON-TOOLS
+    title: JSON Tools
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#workshop.js
+        executeWhenPageLoads: RestWorkshop.jsonTools();
+    }
+    css {
+        fileUrls: #APP_FILES#workshop.css
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region page-title (
+        name: JSON Tools
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    region workspace (
+        name: JSON Tools
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <section class="rw-app rw-panel rw-pad" id="rw-json" aria-label="JSON editor">
+                  <div class="rw-heading">
+                    <h2>JSON document</h2>
+                    <div id="rw-file-tools" class="rw-bar"></div>
+                  </div>
+                  <p class="rw-subtle">Paste JSON or open a UTF-8 file. Validation, formatting and inspection run in this tab. Reloading clears the document.</p>
+                  <div id="rw-json-editor"></div>
+                  <div id="rw-json-report" class="rw-report" role="status"></div>
+                  <div id="rw-inspector"></div>
+                </section>
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+)
+

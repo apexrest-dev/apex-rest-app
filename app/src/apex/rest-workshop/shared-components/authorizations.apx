@@ -13,7 +13,7 @@ authorization administration-rights (
                  or sys_context('APEX$SESSION','APP_USER') <> :APP_USER then
                 return false;
               end if;
-
+            
               -- The public view exposes the schema count, not the list. Only
               -- grant access when it covers all mappings including this owner.
               select count(*) into l_allowed

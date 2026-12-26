@@ -1,0 +1,254 @@
+page 200 (
+    name: API Explorer
+    alias: API-EXPLORER
+    title: API Explorer
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#workshop.js
+        executeWhenPageLoads: RestWorkshop.explorer();
+    }
+    css {
+        fileUrls: #APP_FILES#workshop.css
+    }
+    security {
+        authorizationScheme: @administration-rights
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region page-title (
+        name: API Explorer
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useRegionTitle
+            ]
+        }
+    )
+
+    region workspace (
+        name: API Explorer
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div id="rw-explorer" class="rw-app rw-explorer">
+                  <aside class="rw-panel rw-index" aria-label="Find a handler">
+                    <div class="rw-pad">
+                      <div class="rw-heading"><h2>Endpoints</h2><button class="rw-btn" type="button" id="rw-reload">Refresh</button></div>
+                      <label class="rw-field">Search routes, modules and code<input id="rw-search" type="search" autocomplete="off" maxlength="160" placeholder="Path, module or source…"></label>
+                      <div class="rw-filters">
+                        <label class="rw-field">Method<select id="rw-method"><option value="">All methods</option><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></label>
+                        <label class="rw-field">Status<select id="rw-status"><option value="">All states</option><option value="PUBLISHED">Published</option><option value="NOT_PUBLISHED">Unpublished</option></select></label>
+                      </div>
+                      <button type="button" id="rw-scope" class="rw-btn" hidden>Show all modules</button>
+                    </div>
+                    <div id="rw-list-info" class="rw-subtle rw-pad-x" role="status"></div>
+                    <div id="rw-list" class="rw-list"></div>
+                    <div id="rw-page" class="rw-bar rw-pad"></div>
+                  </aside>
+                  <div id="rw-detail" class="rw-detail" tabindex="-1">
+                    <div class="rw-panel rw-empty" role="status">Loading endpoints…</div>
+                  </div>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P200_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @workspace
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P200_MODULE (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @workspace
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    process get-route (
+        name: GET_ROUTE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  l_id number := to_number(apex_application.g_x01);
+                  function edit_url(p_page number, p_id number) return varchar2 is
+                  begin
+                    return apex_page.get_url(p_page=>p_page,p_clear_cache=>to_char(p_page),
+                      p_items=>'P'||p_page||'_ID',p_values=>to_char(p_id));
+                  end;
+                begin
+                  apex_json.open_object;
+                  for r in (
+                    select h.id,h.method,h.source_type,h.source,h.comments,h.mimes_allowed,
+                           nvl(h.items_per_page,m.items_per_page) page_size,
+                           t.id template_id,t.uri_template,t.etag_type,t.priority,
+                           m.id module_id,m.name,m.uri_prefix,m.status,s.pattern,s.type,s.status schema_status
+                      from user_ords_handlers h
+                      join user_ords_templates t on t.id=h.template_id
+                      join user_ords_modules m on m.id=t.module_id
+                      left join user_ords_schemas s on s.id=m.schema_id
+                     where h.id=l_id
+                  ) loop
+                    apex_json.write('id',to_char(r.id));
+                    apex_json.write('module',r.name);
+                    apex_json.write('base',r.uri_prefix);
+                    apex_json.write('pattern',r.uri_template);
+                    apex_json.write('method',r.method);
+                    apex_json.write('status',r.status);
+                    apex_json.write('type',r.source_type);
+                    apex_json.write('source',r.source);
+                    apex_json.write('comments',r.comments);
+                    apex_json.write('mimes',r.mimes_allowed);
+                    apex_json.write('pageSize',r.page_size);
+                    apex_json.write('etag',r.etag_type);
+                    apex_json.write('priority',r.priority);
+                    apex_json.write('gateway',apex_util.host_url('APEX_PATH'));
+                    apex_json.write('alias',r.pattern);
+                    apex_json.write('schemaType',r.type);
+                    apex_json.write('schemaStatus',r.schema_status);
+                    apex_json.write('handlerUrl',edit_url(140,r.id));
+                    apex_json.write('templateUrl',edit_url(130,r.template_id));
+                    apex_json.write('moduleUrl',edit_url(120,r.module_id));
+                    apex_json.open_array('params');
+                    for p in (select * from user_ords_parameters where handler_id=r.id order by name) loop
+                      apex_json.open_object;
+                      apex_json.write('name',p.name);
+                      apex_json.write('bind',p.bind_variable_name);
+                      apex_json.write('source',p.source_type);
+                      apex_json.write('access',p.access_method);
+                      apex_json.write('type',p.param_type);
+                      apex_json.write('url',edit_url(145,p.id));
+                      apex_json.close_object;
+                    end loop;
+                    apex_json.close_array;
+                    apex_json.open_array('privileges');
+                    for p in (
+                      select pm.privilege_name,rr.role_name
+                        from user_ords_privilege_modules pm
+                        left join user_ords_privilege_roles rr on rr.privilege_id=pm.privilege_id
+                       where pm.module_id=r.module_id order by 1,2
+                    ) loop
+                      apex_json.open_object;
+                      apex_json.write('name',p.privilege_name);
+                      apex_json.write('role',p.role_name);
+                      apex_json.close_object;
+                    end loop;
+                    apex_json.close_array;
+                  end loop;
+                  apex_json.close_object;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 760000000200002
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+    process list-routes (
+        name: LIST_ROUTES
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  l_query varchar2(640) := lower(trim(substr(apex_application.g_x01,1,160)));
+                  l_method varchar2(12) := substr(apex_application.g_x02,1,12);
+                  l_status varchar2(20) := substr(apex_application.g_x03,1,20);
+                  l_module number := to_number(apex_application.g_x04);
+                  l_offset number := greatest(0,trunc(nvl(to_number(apex_application.g_x05),0)));
+                  l_total number := 0;
+                begin
+                  apex_json.open_object;
+                  apex_json.write('modulesUrl',apex_page.get_url(p_page=>110,p_clear_cache=>'110'));
+                  apex_json.open_array('items');
+                  for r in (
+                    select h.id, h.method, m.name, m.status, h.source_type,
+                           rtrim(m.uri_prefix,'/')||'/'||ltrim(t.uri_template,'/') path,
+                           count(*) over() matches
+                      from user_ords_handlers h
+                      join user_ords_templates t on t.id=h.template_id
+                      join user_ords_modules m on m.id=t.module_id
+                     where (l_module is null or m.id=l_module)
+                       and (l_method is null or h.method=l_method)
+                       and (l_status is null or m.status=l_status)
+                       and (l_query is null or instr(lower(m.name),l_query)>0
+                            or instr(lower(h.method||' '||rtrim(m.uri_prefix,'/')||'/'||ltrim(t.uri_template,'/')),l_query)>0
+                            or instr(lower(h.source_type),l_query)>0 or instr(lower(h.comments),l_query)>0
+                            or dbms_lob.instr(lower(h.source),l_query)>0)
+                     order by m.name,t.uri_template,h.method,h.id
+                     offset l_offset rows fetch next 40 rows only
+                  ) loop
+                    l_total := r.matches;
+                    apex_json.open_object;
+                    apex_json.write('id',to_char(r.id));
+                    apex_json.write('method',r.method);
+                    apex_json.write('module',r.name);
+                    apex_json.write('path',r.path);
+                    apex_json.write('status',r.status);
+                    apex_json.write('type',r.source_type);
+                    apex_json.close_object;
+                  end loop;
+                  apex_json.close_array;
+                  apex_json.write('total',l_total);
+                  apex_json.close_object;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 760000000200001
+        }
+        security {
+            authorizationScheme: @administration-rights
+        }
+    )
+
+)
+

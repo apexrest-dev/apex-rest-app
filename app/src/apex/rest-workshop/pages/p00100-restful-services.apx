@@ -616,6 +616,31 @@ page 100 (
         }
     )
 
+    button explore (
+        buttonName: EXPLORE
+        label: API Explorer
+        layout {
+            sequence: 15
+            region: @definition
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-search
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 200
+                clearCache: 200
+            }
+        }
+    )
+
     button export (
         buttonName: EXPORT
         label: Export

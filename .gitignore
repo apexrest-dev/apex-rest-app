@@ -6,3 +6,5 @@
 docs/evidence/
 dist/
 __pycache__/
+
+/editor/node_modules/

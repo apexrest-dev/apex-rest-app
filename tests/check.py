@@ -13,7 +13,7 @@ assert config["toolchain"]["profile"] == "26.2"
 assert config["environments"]["test"]["applicationId"] == 10001
 assert json.loads((src / "deployments/default.json").read_text())["app"]["id"] == 10001
 assert json.loads((src / ".apex/apexlang.json").read_text())["mmdVersion"] == "26.2.0+3479"
-expected = {0, 100, 105, 108, 109, 110, 120, 130, 140, 145, 150, 160, 170, 180, 190, 194, 9999}
+expected = {0, 100, 105, 108, 109, 110, 120, 130, 140, 145, 150, 160, 170, 180, 190, 194, 200, 210, 9999}
 pages = {int(p.name[1:6]): p.read_text() for p in (src / "pages").glob("*.apx")}
 assert set(pages) == expected
 assert "scheme: @administration-rights" in (src / "application.apx").read_text()
@@ -48,12 +48,25 @@ for number, page in pages.items():
     for process in re.findall(r"^    process .*?^    \)", page, re.M | re.S):
         if number != 9999:
             assert "authorizationScheme: @administration-rights" in process, number
-            if "point: beforeHeader" not in process:
+            if "point: ajaxCallback" in process:
+                assert number == 200 and re.search(r"name: (?:LIST_ROUTES|GET_ROUTE)\n", process)
+                assert "from user_ords_handlers" in process
+                assert not re.search(r"(?i)\b(update|insert|delete|execute|commit|rollback)\b", process)
+            elif "point: beforeHeader" not in process:
                 assert "whenButtonPressed: @" in process, number
     mappings += re.findall(r"executionMappingIdentifier: (\d+)", page)
     counts.update(re.findall(r"^    (pageItem|process|button|region) ", page, re.M))
 assert len(set(mappings)) == len(mappings) == counts["process"]
 assert "dataType: clob" in pages[140] and "storage: request" in pages[140]
+for number, entry in [(130, "etag"), (140, "handler"), (200, "explorer"), (210, "jsonTools")]:
+    page = pages[number]
+    assert page.count("    javaScript {") == page.count("    css {") == 1
+    assert "fileUrls: #APP_FILES#workshop.js" in page and "fileUrls: #APP_FILES#workshop.css" in page
+    assert f"RestWorkshop.{entry}();" in page
+assert pages[200].count("point: ajaxCallback") == 2
+assert "    process " not in pages[210]
+for page in (130,140):
+    assert "htmlDomId: rw-save-native" in pages[page]
 for script in (root / "app/src/database/packages").glob("*.sql"):
     code = script.read_text().lower()
     assert "authid current_user" in code
@@ -76,8 +89,30 @@ sql = (install / "f10001.sql").read_text()
 for expected_sql in ("p_default_application_id=>10001", "p_release=>'26.2.", "p_data_type=>'CLOB'",
                      "p_page_protection_enabled_y_n=>'Y'", "p_scheme_type=>'NATIVE_APEX_ACCOUNTS'",
                      "p_button_name=>'RESET_SAMPLE'", "rest_workshop_import.read_sql",
-                     "u.is_application_developer = ''Yes''", "u.available_schemas", "APEX developer username"):
+                     "u.is_application_developer = ''Yes''", "u.available_schemas", "APEX developer username",
+                     "p_process_name=>'GET_ROUTE'", "p_process_name=>'LIST_ROUTES'",
+                     "RestWorkshop.handler();", "RestWorkshop.etag();", "RestWorkshop.explorer();",
+                     "RestWorkshop.jsonTools();", "p_button_name=>'TEST_HANDLER'"):
     assert expected_sql in sql, expected_sql
+# Oracle stores each static file as an indexed hex stream. Compare all
+# distributed assets, including JS and CSS, against their authored bytes.
+assets = src / "shared-components/static-files"
+copied = {}
+for block in sql.split("prompt --application/shared_components/files/")[1:]:
+    data, properties = block.split("wwv_flow_imp_shared.create_app_static_file(", 1)
+    name = re.search(r"p_file_name=>'([^']+)'", properties)[1]
+    chunks = re.findall(r"^wwv_flow_imp\.g_varchar2_table\((\d+)\) := '([0-9A-F]+)';$", data, re.M)
+    assert [int(i) for i, _ in chunks] == list(range(1, len(chunks) + 1))
+    copied[name] = bytes.fromhex("".join(chunk for _, chunk in chunks))
+assert copied.keys() == {p.relative_to(assets).as_posix() for p in assets.rglob("*")
+                         if p.is_file() and p.name != ".DS_Store"}
+for name, data in copied.items():
+    assert data == (assets / name).read_bytes(), name
+assert b"@codemirror/lang-sql" in copied["workshop.js"] and b"MIT License" in copied["workshop.js"]
+for block in sql.split("wwv_flow_imp_page.create_page_process(")[1:]:
+    definition = block.split("\n);", 1)[0]
+    if "p_process_point=>'ON_DEMAND'" in definition:
+        assert "p_security_scheme=>wwv_flow_imp.id(" in definition
 # SQLcl splits each script across indexed fragments and interleaves line-feed
 # expressions. Compare the decoded text, name and order to the APEXlang ZIP.
 exported = {}

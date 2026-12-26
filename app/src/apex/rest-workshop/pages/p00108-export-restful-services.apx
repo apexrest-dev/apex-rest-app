@@ -6,6 +6,9 @@ page 108 (
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
     }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
     javaScript {
         executeWhenPageLoads:
             ```javascript-browser
@@ -22,9 +25,6 @@ page 108 (
             document.getElementById("P108_FORMAT").addEventListener("change", showSqlOptions);
             showSqlOptions();
             ```
-    }
-    navigation {
-        warnOnUnsavedChanges: false
     }
     security {
         authorizationScheme: @administration-rights

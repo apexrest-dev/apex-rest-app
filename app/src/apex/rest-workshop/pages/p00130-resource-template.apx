@@ -7,19 +7,11 @@ page 130 (
         templateOptions: #DEFAULT#
     }
     javaScript {
-        executeWhenPageLoads:
-            ```javascript-browser
-            function showEtagQuery() {
-                const item = apex.item("P130_QUERY");
-                if (apex.item("P130_ETAG").getValue() === "QUERY") {
-                    item.show();
-                } else {
-                    item.hide();
-                }
-            }
-            document.getElementById("P130_ETAG").addEventListener("change", showEtagQuery);
-            showEtagQuery();
-            ```
+        fileUrls: #APP_FILES#workshop.js
+        executeWhenPageLoads: RestWorkshop.etag();
+    }
+    css {
+        fileUrls: #APP_FILES#workshop.css
     }
     security {
         authorizationScheme: @administration-rights
@@ -356,7 +348,7 @@ page 130 (
             slot: regionBody
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
         }
     )
@@ -487,6 +479,9 @@ page 130 (
         }
         behavior {
             warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: rw-save-native
         }
     )
 
